@@ -1,17 +1,23 @@
 {
   "name": "Atlas Clínico MNIO — Monitoreo Neurofisiológico Intraoperatorio",
   "short_name": "Atlas MNIO",
-  "description": "Referencia clínica interactiva con láminas anatómicas realistas, mapa axial 10-20 y simuladores fisiológicos para quirófano.",
+  "description": "Referencia clínica interactiva con láminas anatómicas realistas, mapa 10-20 en 3D/2D y simuladores fisiológicos para quirófano.",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#0b1322",
-  "theme_color": "#0b1322",
+  "background_color": "#08111f",
+  "theme_color": "#08111f",
   "icons": [
     {
-      "src": "assets/app-icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "assets/app-icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]

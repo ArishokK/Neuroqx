@@ -9,8 +9,8 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#0b1322" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="assets/app-icon.svg" />
-  <link rel="apple-touch-icon" href="assets/app-icon.svg" />
+  <link rel="icon" type="image/png" sizes="512x512" href="assets/app-icon-512.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/app-icon-180.png" />
   <title>Atlas Clínico MNIO — Referencia en Monitoreo Neurofisiológico Intraoperatorio</title>
   <link rel="stylesheet" href="css/styles.css" />
 </head>
@@ -23,9 +23,7 @@
     <aside id="sidebar" class="sidebar" aria-label="Navegación principal">
       <div class="sidebar-brand">
         <div class="brand-mark" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="2 12 6 12 8.5 5 11.5 19 14.5 9 17 12 22 12"></polyline>
-          </svg>
+          <img src="assets/app-icon.jpg" alt="Atlas Clínico MNIO" class="brand-logo-img" />
         </div>
         <div>
           <div class="brand-title">Atlas Clínico MNIO</div>
@@ -125,6 +123,16 @@
               <line x1="12" y1="17" x2="12.01" y2="17"></line>
             </svg>
             <span>Protocolo de Alerta</span>
+          </button>
+
+          <button id="btnInstallOffline" class="btn" title="Instalar app y descargar todas las láminas para uso 100% offline en quirófano">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span id="installOfflineLabel" class="hide-sm-label">Instalar Offline</span>
+            <span id="offlineReadyDot" class="offline-dot" aria-hidden="true"></span>
           </button>
 
           <button id="btnUpdateApp" class="btn" title="Buscar y aplicar actualizaciones automáticamente desde GitHub Pages">

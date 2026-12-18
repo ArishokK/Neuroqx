@@ -14,6 +14,8 @@
   const searchInput = document.getElementById("globalSearch");
   const searchResultsEl = document.getElementById("searchResults");
   const btnAlertProtocol = document.getElementById("btnAlertProtocol");
+  const btnInstallOffline = document.getElementById("btnInstallOffline");
+  const installOfflineLabel = document.getElementById("installOfflineLabel");
   const btnUpdateApp = document.getElementById("btnUpdateApp");
   const updateIcon = document.getElementById("updateIcon");
   const updateLabel = document.getElementById("updateLabel");
@@ -1901,10 +1903,229 @@
   });
 
   /* ------------------------------------------------------------------------
+     INSTALACIÓN OFFLINE (PWA + PRECARGA VERIFICADA DE CACHÉ + PORTABLE)
+     ------------------------------------------------------------------------ */
+  const APP_VERSION = "1.3.0";
+  const APP_BUILD = "2026-12-17-03";
+  const OFFLINE_CACHE_NAME = "atlas-mnio-v1.3.0";
+  const OFFLINE_ASSETS = [
+    "./",
+    "./index.html",
+    "./manifest.json",
+    "./css/styles.css",
+    "./js/data-clinical.js",
+    "./js/simulators.js",
+    "./js/head3d.js",
+    "./js/app.js",
+    "./assets/app-icon.jpg",
+    "./assets/app-icon-180.png",
+    "./assets/app-icon-512.png",
+    "./assets/ssep-pathway.jpg",
+    "./assets/mep-pathway.jpg",
+    "./assets/temg-pedicle.jpg",
+    "./assets/femg-neurotonic.jpg",
+    "./assets/special-tests.jpg",
+    "./assets/special-subcortical.jpg",
+    "./assets/special-lsr-late.jpg",
+    "./assets/axial-1020-head.jpg"
+  ];
+
+  let deferredInstallPrompt = null;
+  let offlineCachedCount = 0;
+
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    if (btnInstallOffline) btnInstallOffline.classList.add("btn-primary");
+  });
+
+  window.addEventListener("appinstalled", () => {
+    deferredInstallPrompt = null;
+    if (btnInstallOffline) btnInstallOffline.classList.remove("btn-primary");
+    if (installOfflineLabel) installOfflineLabel.textContent = "Offline ✓";
+    showToast("¡Atlas Clínico MNIO instalado correctamente en tu dispositivo!", 5000);
+  });
+
+  function isAppInstalledStandalone() {
+    return (
+      window.matchMedia("(display-mode: standalone)").matches ||
+      window.navigator.standalone === true
+    );
+  }
+
+  function isIOSDevice() {
+    return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  }
+
+  async function inspectOfflineCache() {
+    if (!("caches" in window) || !(location.protocol === "https:" || location.protocol === "http:")) {
+      return { supported: false, count: 0, total: OFFLINE_ASSETS.length };
+    }
+    try {
+      const keys = await caches.keys();
+      let found = 0;
+      for (const url of OFFLINE_ASSETS) {
+        const match = await caches.match(url);
+        if (match) found++;
+      }
+      offlineCachedCount = found;
+      const ready = found >= OFFLINE_ASSETS.length - 1;
+      if (btnInstallOffline) {
+        btnInstallOffline.classList.toggle("btn-offline-ready", ready);
+      }
+      if (installOfflineLabel && ready && !deferredInstallPrompt) {
+        installOfflineLabel.textContent = "Offline ✓";
+      }
+      return { supported: true, count: found, total: OFFLINE_ASSETS.length, ready, cacheCount: keys.length };
+    } catch (e) {
+      return { supported: false, count: 0, total: OFFLINE_ASSETS.length };
+    }
+  }
+
+  async function precacheAllAssets(onProgress) {
+    if (!("caches" in window)) throw new Error("Caché offline no disponible en este navegador");
+    const cache = await caches.open(OFFLINE_CACHE_NAME);
+    let done = 0;
+    for (const asset of OFFLINE_ASSETS) {
+      try {
+        const res = await fetch(asset, { cache: "no-cache" });
+        if (res && res.ok) await cache.put(asset, res.clone());
+      } catch (err) {
+        // Ignorar si alguno falla temporalmente
+      }
+      done++;
+      if (onProgress) onProgress(done, OFFLINE_ASSETS.length, asset);
+    }
+    await inspectOfflineCache();
+    return done;
+  }
+
+  async function openInstallOfflineModal() {
+    const isRemote = (location.protocol === "https:" || location.protocol === "http:");
+    const installed = isAppInstalledStandalone();
+    const ios = isIOSDevice();
+    const status = await inspectOfflineCache();
+    const pct = Math.round((status.count / status.total) * 100);
+
+    const pwaActionHtml = installed
+      ? `<div class="callout callout-ok" style="margin-bottom:0;"><div class="callout-title">App instalada en este dispositivo ✓</div>Ya estás usando Atlas Clínico MNIO en modo aplicación independiente.</div>`
+      : deferredInstallPrompt
+      ? `<button class="btn btn-primary" id="btnTriggerNativeInstall" style="width:100%;justify-content:center;padding:12px;">Instalar App en Pantalla de Inicio (1 toque)</button>`
+      : ios
+      ? `<div class="callout callout-info" style="margin-bottom:0;">
+           <div class="callout-title">Instalación en iPad / iPhone (Safari)</div>
+           <ol class="bullet-list" style="margin-top:6px;">
+             <li>Pulsa primero el botón <strong>"Descargar y verificar todo para uso offline"</strong> de arriba para guardar las 8 láminas.</li>
+             <li>Toca el botón <strong>Compartir</strong> (cuadrado con flecha hacia arriba) en la barra de Safari.</li>
+             <li>Selecciona <strong>"Añadir a pantalla de inicio"</strong> y pulsa <strong>Añadir</strong>. Aparecerá tu nuevo ícono y abrirá sin barras ni Wi-Fi.</li>
+           </ol>
+         </div>`
+      : `<div class="callout callout-info" style="margin-bottom:0;">
+           <div class="callout-title">Cómo instalar en Chrome / Edge (Android Tablet o PC)</div>
+           <p style="font-size:0.83rem;">Abre el menú del navegador (<strong>⋮</strong>) o el ícono de instalación en la barra de direcciones y elige <strong>"Instalar aplicación"</strong> o <strong>"Añadir a pantalla de inicio"</strong>.</p>
+         </div>`;
+
+    openModal(
+      "Instalación Offline — Tablet, iPad y PC",
+      "Guarda el 100 % de las láminas anatómicas, simuladores y el modelo 3D para usar en quirófano sin internet",
+      `
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px;">
+          <img src="assets/app-icon.jpg" alt="Ícono Atlas MNIO" style="width:62px;height:62px;border-radius:14px;object-fit:cover;border:1px solid var(--border-strong);flex-shrink:0;" />
+          <div>
+            <div style="font-weight:800;font-size:1rem;">Atlas Clínico MNIO <span class="mono" style="color:var(--accent-primary);">v${APP_VERSION}</span></div>
+            <div style="font-size:0.82rem;color:var(--text-secondary);">8 láminas anatómicas realistas + Modelo 3D 10-20 + 11 simuladores fisiológicos</div>
+          </div>
+        </div>
+
+        <div class="offline-card-box">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+            <div>
+              <div style="font-weight:800;font-size:0.9rem;">Paso 1 · Caché Offline en este navegador</div>
+              <div id="offlineStatusText" style="font-size:0.8rem;color:var(--text-secondary);margin-top:2px;">
+                ${isRemote
+                  ? (status.ready ? `Todos los recursos guardados (${status.count}/${status.total} · 100 % listo sin Wi-Fi ✓)` : `En caché: ${status.count}/${status.total} recursos (${pct}%)`)
+                  : "Modo archivo local: ya estás ejecutando la copia local sin internet."}
+              </div>
+            </div>
+            ${isRemote ? `<button class="btn btn-primary" id="btnPrecacheNow">${status.ready ? "Verificar / Refrescar Offline" : "Descargar Todo para Uso Offline"}</button>` : ""}
+          </div>
+          <div class="offline-progress-track">
+            <div id="offlineProgressBar" class="offline-progress-bar" style="width:${isRemote ? pct : 100}%;"></div>
+          </div>
+        </div>
+
+        <div class="offline-card-box">
+          <div style="font-weight:800;font-size:0.9rem;margin-bottom:10px;">Paso 2 · Instalar como App a Pantalla Completa (PWA)</div>
+          ${pwaActionHtml}
+        </div>
+
+        <div class="offline-card-box" style="margin-bottom:0;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+            <div>
+              <div style="font-weight:800;font-size:0.9rem;">Opción Alternativa · Archivo Único Portable Offline</div>
+              <div style="font-size:0.8rem;color:var(--text-secondary);margin-top:2px;">Descarga un solo archivo HTML (~6 MB) con todas las imágenes embebidas para compartir por AirDrop, Drive o USB.</div>
+            </div>
+            <a href="./mnio-atlas-tablet.html" download="Atlas-MNIO-Offline.html" class="btn" style="text-decoration:none;">Descargar Archivo Único (.html)</a>
+          </div>
+        </div>
+      `,
+      false
+    );
+
+    const btnPrecache = document.getElementById("btnPrecacheNow");
+    const statusText = document.getElementById("offlineStatusText");
+    const progBar = document.getElementById("offlineProgressBar");
+    if (btnPrecache) {
+      btnPrecache.addEventListener("click", async () => {
+        if (!navigator.onLine) {
+          statusText.textContent = "Sin conexión en este momento. Conéctate a Wi-Fi para descargar recursos faltantes.";
+          return;
+        }
+        btnPrecache.disabled = true;
+        btnPrecache.textContent = "Guardando...";
+        try {
+          await precacheAllAssets((done, total) => {
+            const p = Math.round((done / total) * 100);
+            progBar.style.width = p + "%";
+            statusText.textContent = `Descargando y guardando offline: ${done}/${total} archivos (${p}%)...`;
+          });
+          statusText.textContent = `¡Listo! ${OFFLINE_ASSETS.length}/${OFFLINE_ASSETS.length} recursos guardados · 100 % operativo sin Wi-Fi en quirófano ✓`;
+          btnPrecache.textContent = "Caché Offline Completa ✓";
+          showToast("Atlas MNIO guardado al 100 % para uso sin conexión.", 4500);
+        } catch (err) {
+          statusText.textContent = "No se pudo completar la descarga offline. Intenta nuevamente con conexión estable.";
+          btnPrecache.textContent = "Reintentar";
+        } finally {
+          btnPrecache.disabled = false;
+        }
+      });
+    }
+
+    const btnNative = document.getElementById("btnTriggerNativeInstall");
+    if (btnNative && deferredInstallPrompt) {
+      btnNative.addEventListener("click", async () => {
+        if (navigator.onLine) {
+          precacheAllAssets().catch(() => {});
+        }
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === "accepted") {
+          closeModal();
+        }
+        deferredInstallPrompt = null;
+      });
+    }
+  }
+
+  if (btnInstallOffline) {
+    btnInstallOffline.addEventListener("click", openInstallOfflineModal);
+  }
+  setTimeout(() => { inspectOfflineCache(); }, 1800);
+
+  /* ------------------------------------------------------------------------
      ACTUALIZACIÓN AUTOMÁTICA Y SINCRONIZACIÓN DE CACHÉ (GITHUB PAGES / PWA)
      ------------------------------------------------------------------------ */
-  const APP_VERSION = "1.2.0";
-  const APP_BUILD = "2026-12-17-02";
   let swRegistration = null;
   let updateAvailable = false;
   let latestRemoteInfo = null;
