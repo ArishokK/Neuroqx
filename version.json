@@ -1,6 +1,6 @@
 {
-  "version": "1.6.0",
-  "build": "2026-12-17-08",
+  "version": "1.7.0",
+  "build": "2026-12-17-09",
   "updatedAt": "2026-12-17",
-  "notes": "Nueva sección de Pautas de Configuración para Cadwell Cascade IOMAX (Cascade Surgical Studio, TCS-9, Cortex y Limb) en las 12 pruebas."
+  "notes": "Simulador de Campo Quirúrgico / Craneotomía en el Modelo 3D 10-20 y Lámina 2D con 6 abordajes (Izq/Der), electrodos en conflicto y plan de reubicación."
 }

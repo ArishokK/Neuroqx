@@ -368,6 +368,10 @@ window.MNIOHead3D = (function () {
 
     let activePreset = options.preset || { highlight: [], connections: [] };
     let selectedId = options.selectedId || "Cz";
+    let activeCraniotomy = null;
+    let craniotomySide = "L"; // "L" | "R"
+    let conflictSet = new Set();
+    let altSet = new Set();
 
     let rafId = null;
     let destroyed = false;
@@ -510,6 +514,84 @@ window.MNIOHead3D = (function () {
         });
       }
 
+      // 2B. Parche 3D de Campo Quirúrgico / Craneotomía sobre la superficie craneal
+      if (activeCraniotomy && activeCraniotomy.patch3d) {
+        const p3 = activeCraniotomy.patch3d;
+        const flip = (activeCraniotomy.sided && craniotomySide === "R") ? -1 : 1;
+        const centerPhi = p3.phiDeg * flip;
+        const ringPts = [];
+        const steps = 40;
+        for (let i = 0; i <= steps; i++) {
+          const ang = (2 * Math.PI * i) / steps;
+          const th = Math.max(2, Math.min(132, p3.thetaDeg + p3.radTheta * Math.cos(ang)));
+          const ph = centerPhi + p3.radPhi * Math.sin(ang);
+          let pt3;
+          if (th > 92) {
+            // Proyección suave bajando hacia nuca/cuello (suboccipital línea media)
+            const uLat = ((90 - th) * Math.PI) / 180;
+            const vLon = (-ph * Math.PI) / 180;
+            const ep = evalHeadPoint(uLat, vLon);
+            pt3 = { x: ep.x * 1.03, y: ep.y * 1.03, z: ep.z * 1.03 };
+          } else {
+            pt3 = sphericalToSkull(th, ph, 1.024);
+          }
+          const tp = transformPoint(pt3);
+          const pr = project(tp, w, h);
+          ringPts.push({ sx: pr.sx, sy: pr.sy, z: tp.z });
+        }
+
+        // Centro del parche para etiqueta
+        let cPt3;
+        if (p3.thetaDeg > 92) {
+          const uLat = ((90 - p3.thetaDeg) * Math.PI) / 180;
+          const vLon = (-centerPhi * Math.PI) / 180;
+          const ep = evalHeadPoint(uLat, vLon);
+          cPt3 = { x: ep.x * 1.05, y: ep.y * 1.05, z: ep.z * 1.05 };
+        } else {
+          cPt3 = sphericalToSkull(p3.thetaDeg, centerPhi, 1.045);
+        }
+        const cTp = transformPoint(cPt3);
+        const cPr = project(cTp, w, h);
+
+        const visibleFront = ringPts.filter((p) => p.z > -0.22);
+        if (visibleFront.length >= 6) {
+          ctx.save();
+          ctx.beginPath();
+          visibleFront.forEach((p, idx) => {
+            if (idx === 0) ctx.moveTo(p.sx, p.sy);
+            else ctx.lineTo(p.sx, p.sy);
+          });
+          ctx.closePath();
+          ctx.fillStyle = cTp.z > -0.1 ? "rgba(245, 158, 11, 0.28)" : "rgba(245, 158, 11, 0.12)";
+          ctx.fill();
+          ctx.strokeStyle = cTp.z > -0.1 ? "#f59e0b" : "rgba(245, 158, 11, 0.45)";
+          ctx.lineWidth = 2.6;
+          ctx.setLineDash([7, 5]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          if (cTp.z > 0.05) {
+            const sideLbl = activeCraniotomy.sided ? (craniotomySide === "L" ? " (IZQ)" : " (DER)") : "";
+            const tag = "CAMPO ESTÉRIL" + sideLbl;
+            ctx.font = "800 10px Segoe UI, sans-serif";
+            const tw = ctx.measureText(tag).width + 14;
+            ctx.fillStyle = "rgba(120, 53, 15, 0.90)";
+            ctx.strokeStyle = "#fbbf24";
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(cPr.sx - tw / 2, cPr.sy - 10, tw, 19, 9);
+            else ctx.rect(cPr.sx - tw / 2, cPr.sy - 10, tw, 19);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = "#fef3c7";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(tag, cPr.sx, cPr.sy);
+          }
+          ctx.restore();
+        }
+      }
+
       // 3. Arcos geodésicos 3D del montaje activo
       const conns = activePreset.connections || [];
       conns.forEach((c, idx) => {
@@ -585,17 +667,44 @@ window.MNIOHead3D = (function () {
 
       projectedNodes.forEach(({ elec, tp, pr }) => {
         const isFront = tp.z > -0.14;
-        const isHighlighted = !isFiltered || hlSet.has(elec.id);
+        const isConflict = conflictSet.has(elec.id);
+        const isAlt = altSet.has(elec.id);
+        const hasCranio = Boolean(activeCraniotomy && activeCraniotomy.id !== "none");
+        const isHighlighted = !isFiltered || hlSet.has(elec.id) || isConflict || isAlt;
         const isSelected = elec.id === selectedId;
-        const bg = elecColor(elec.group);
+        const bg = isConflict ? "#b91c1c" : elecColor(elec.group);
 
-        const baseR = (isSelected ? 15.5 : 13.5) * pr.scale * (0.85 + 0.15 * zoom);
+        const baseR = (isSelected ? 15.5 : (isConflict || isAlt) ? 14.5 : 13.5) * pr.scale * (0.85 + 0.15 * zoom);
         const r = Math.max(9.5, Math.min(22, baseR));
         let opacity = isFront ? 1.0 : 0.20;
         if (!isHighlighted && !isSelected) opacity *= 0.34;
+        if (hasCranio && !isConflict && !isAlt && !isSelected && !isFiltered) opacity *= 0.52;
 
         ctx.save();
         ctx.globalAlpha = opacity;
+
+        // Halo verde esmeralda para alternativas seguras recomendadas
+        if (isAlt && isFront) {
+          ctx.strokeStyle = "#10b981";
+          ctx.lineWidth = 3.2;
+          ctx.shadowColor = "#10b981";
+          ctx.shadowBlur = 9;
+          ctx.beginPath();
+          ctx.arc(pr.sx, pr.sy, r + 4.5, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+        }
+
+        // Anillo ámbar/rojo de conflicto dentro de campo estéril
+        if (isConflict && isFront) {
+          ctx.strokeStyle = "#f59e0b";
+          ctx.lineWidth = 2.8;
+          ctx.setLineDash([4, 3]);
+          ctx.beginPath();
+          ctx.arc(pr.sx, pr.sy, r + 4.8, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
 
         // Anillo dorado de electrodo seleccionado
         if (isSelected) {
@@ -603,14 +712,14 @@ window.MNIOHead3D = (function () {
           ctx.lineWidth = 3;
           ctx.setLineDash([4, 3]);
           ctx.beginPath();
-          ctx.arc(pr.sx, pr.sy, r + 5.5, 0, Math.PI * 2);
+          ctx.arc(pr.sx, pr.sy, r + 6.5, 0, Math.PI * 2);
           ctx.stroke();
           ctx.setLineDash([]);
         }
 
         // Esfera del electrodo
         ctx.fillStyle = bg;
-        ctx.strokeStyle = "#ffffff";
+        ctx.strokeStyle = isConflict ? "#fde68a" : "#ffffff";
         ctx.lineWidth = isSelected ? 2.6 : 1.9;
         if (isFront && isHighlighted) {
           ctx.shadowColor = "rgba(0,0,0,0.55)";
@@ -629,6 +738,21 @@ window.MNIOHead3D = (function () {
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
           ctx.fillText(elec.id, pr.sx, pr.sy + 0.5);
+        }
+
+        // Insignia "✕" en electrodo invadido por craneotomía
+        if (isConflict && isFront) {
+          const bx = pr.sx + r * 0.74;
+          const by = pr.sy - r * 0.74;
+          ctx.fillStyle = "#f59e0b";
+          ctx.beginPath();
+          ctx.arc(bx, by, 6.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#111827";
+          ctx.font = "900 8.5px Segoe UI, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("✕", bx, by + 0.5);
         }
         ctx.restore();
       });
@@ -810,6 +934,24 @@ window.MNIOHead3D = (function () {
       setShowGuides(v) { showGuides = Boolean(v); },
       setShowMNIO(v) { showMNIO = Boolean(v); },
       setAutoRotate(v) { autoRotate = Boolean(v); },
+      setCraniotomy(cranio, side) {
+        activeCraniotomy = cranio && cranio.id !== "none" ? cranio : null;
+        craniotomySide = side || "L";
+        if (activeCraniotomy) {
+          const isR = activeCraniotomy.sided && craniotomySide === "R";
+          conflictSet = new Set(isR ? activeCraniotomy.conflictR : activeCraniotomy.conflictL);
+          altSet = new Set(isR ? activeCraniotomy.altR : activeCraniotomy.altL);
+          const cam = isR ? activeCraniotomy.camR : activeCraniotomy.camL;
+          if (cam) {
+            autoRotate = false;
+            targetYaw = cam.yaw;
+            targetPitch = cam.pitch;
+          }
+        } else {
+          conflictSet = new Set();
+          altSet = new Set();
+        }
+      },
       setView(viewName) {
         autoRotate = false;
         if (viewName === "oblique")   { targetYaw = -0.58;   targetPitch = 0.54; zoom = 1.0; }

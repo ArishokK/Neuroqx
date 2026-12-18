@@ -1223,6 +1223,8 @@
     let activePresetId = initialPreset || "all";
     let selectedElecId = activePresetId === "mep" ? "M1" : activePresetId === "ssep_mi" ? "CPz" : activePresetId === "ssep_ms" ? "CP3" : "Cz";
     let viewMode = "3d"; // "3d" | "2d"
+    let activeCranioId = "none";
+    let cranioSide = "L"; // "L" | "R"
     let showGuides = true;
     let showMNIO = true;
     let showCortex3D = true;
@@ -1253,6 +1255,29 @@
               ${p.name}
             </button>
           `).join("")}
+        </div>
+
+        <!-- Simulador de Campo Quirúrgico / Craneotomía -->
+        <div class="card">
+          <div class="card-header" style="padding:12px 16px;">
+            <div>
+              <div class="card-title" style="font-size:0.94rem;">Simulador de Campo Quirúrgico / Craneotomía</div>
+              <div class="card-subtitle">Sombrea la zona estéril en el modelo 3D y 2D para ver qué electrodos 10-20 quedan invadidos y cuáles son sus alternativas seguras</div>
+            </div>
+            <div class="pill-group" id="cranioSideGroup" style="display:none;">
+              <button class="pill-btn active" data-cranio-side="L">Lado Izquierdo</button>
+              <button class="pill-btn" data-cranio-side="R">Lado Derecho</button>
+            </div>
+          </div>
+          <div class="card-body" style="padding:10px 16px 14px;">
+            <div class="pill-group" id="cranioPicker">
+              ${cfg.craniotomies.map((c) => `
+                <button class="pill-btn ${c.id === activeCranioId ? "active" : ""}" data-cranio-id="${c.id}">
+                  ${c.name}
+                </button>
+              `).join("")}
+            </div>
+          </div>
         </div>
 
         <div class="axial-grid">
@@ -1308,12 +1333,16 @@
                 <span class="axial-dot-item"><span class="axial-dot" style="background:#dc2626;"></span>Motor MNIO (M1–M4 / C1–C2)</span>
                 <span class="axial-dot-item"><span class="axial-dot" style="background:#0284c7;"></span>Sensitivo MNIO (CP3/CPz/CP4)</span>
                 <span class="axial-dot-item"><span class="axial-dot" style="background:#0d9488;"></span>Referencias (A1/A2/C5S)</span>
+                <span class="axial-dot-item"><span class="axial-dot" style="background:#f59e0b;"></span>Campo Estéril / Conflicto</span>
+                <span class="axial-dot-item"><span class="axial-dot" style="background:#10b981;"></span>Alternativa Segura</span>
               </div>
             </div>
           </div>
 
-          <!-- Panel Derecho: Ficha del Montaje + Ficha del Electrodo -->
+          <!-- Panel Derecho: Plan de Reubicación + Ficha del Montaje + Ficha del Electrodo -->
           <div class="stack-lg" style="gap:16px;">
+            <div id="cranioRelocCard" class="card" style="display:none;"></div>
+
             <div class="card">
               <div class="card-header">
                 <div class="card-title" id="presetPanelTitle">Montaje Seleccionado</div>
@@ -1361,6 +1390,8 @@
     const presetSummary = contentEl.querySelector("#presetPanelSummary");
     const presetChannels = contentEl.querySelector("#presetChannelsList");
     const elecDetailPanel = contentEl.querySelector("#elecDetailPanel");
+    const cranioRelocCard = contentEl.querySelector("#cranioRelocCard");
+    const cranioSideGroup = contentEl.querySelector("#cranioSideGroup");
     const btnGuides = contentEl.querySelector("#btnToggleGuides");
     const btnMNIO = contentEl.querySelector("#btnToggleMNIO");
     const btnCortex3D = contentEl.querySelector("#btnToggleCortex3D");
@@ -1422,11 +1453,71 @@
       }
     }
 
+    function getActiveCraniotomy() {
+      return cfg.craniotomies.find((c) => c.id === activeCranioId) || cfg.craniotomies[0];
+    }
+
+    function renderCraniotomyPanel(cranio) {
+      if (cranioSideGroup) {
+        cranioSideGroup.style.display = cranio.sided ? "flex" : "none";
+      }
+      if (!cranio || cranio.id === "none") {
+        cranioRelocCard.style.display = "none";
+        cranioRelocCard.innerHTML = "";
+        return;
+      }
+      const isR = cranio.sided && cranioSide === "R";
+      const conflicts = isR ? cranio.conflictR : cranio.conflictL;
+      const alts = isR ? cranio.altR : cranio.altL;
+      const sideText = cranio.sided ? (isR ? " · Derecha" : " · Izquierda") : "";
+
+      cranioRelocCard.style.display = "block";
+      cranioRelocCard.innerHTML = `
+        <div class="card-header">
+          <div>
+            <div class="card-title">Reubicación — ${cranio.name}${sideText}</div>
+            <div class="card-subtitle">${cranio.short}</div>
+          </div>
+          <span class="impact-tag impact-mod">Campo Estéril</span>
+        </div>
+        <div class="card-body stack-lg" style="gap:12px;">
+          <p style="font-size:0.83rem;color:var(--text-secondary);">${cranio.summary}</p>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div>
+              <div style="font-size:0.72rem;font-weight:800;text-transform:uppercase;color:var(--status-alarm);margin-bottom:4px;">Electrodos en conflicto (retirar / desplazar):</div>
+              <div style="display:flex;flex-wrap:wrap;gap:5px;">
+                ${conflicts.map((id) => `<span class="impact-tag impact-high mono">✕ ${id}</span>`).join("")}
+              </div>
+            </div>
+            <div>
+              <div style="font-size:0.72rem;font-weight:800;text-transform:uppercase;color:var(--status-ok);margin-bottom:4px;">Alternativas seguras recomendadas:</div>
+              <div style="display:flex;flex-wrap:wrap;gap:5px;">
+                ${alts.map((id) => `<span class="impact-tag impact-low mono">✓ ${id}</span>`).join("")}
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:7px;">
+            ${cranio.rules.map((r) => `
+              <div class="callout callout-warn" style="padding:10px 12px;">
+                <div class="callout-title" style="font-size:0.82rem;margin-bottom:2px;">${r.mod}</div>
+                <p style="font-size:0.8rem;color:var(--text-secondary);">${r.accion}</p>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
     function renderSVG() {
       const preset = cfg.presets.find((p) => p.id === activePresetId) || cfg.presets[0];
+      const cranio = getActiveCraniotomy();
+      const isR = cranio.sided && cranioSide === "R";
+      const conflictSet = new Set(cranio.id === "none" ? [] : (isR ? cranio.conflictR : cranio.conflictL));
+      const altSet = new Set(cranio.id === "none" ? [] : (isR ? cranio.altR : cranio.altL));
       const hlSet = new Set(preset.highlight);
       const isFiltered = preset.highlight.length > 0;
       renderPresetPanel(preset);
+      renderCraniotomyPanel(cranio);
 
       if (activeHead3D) {
         activeHead3D.setPreset(preset);
@@ -1459,6 +1550,22 @@
             <text x="52" y="43" fill="#991b1b">Giro Precentral (Motor)</text>
             <circle cx="38" cy="59" r="6" fill="#0284c7" fill-opacity="0.65" />
             <text x="52" y="63" fill="#075985">Giro Postcentral (S1)</text>
+          </g>
+        `;
+      }
+
+      // 1B. Parche 2D de Craneotomía sobre la Lámina Axial
+      let cranioSvg = "";
+      if (cranio && cranio.patch2d) {
+        const p2 = cranio.patch2d;
+        const cx2 = isR ? (1000 - p2.cx) : p2.cx;
+        const rot2 = isR ? -p2.rot : p2.rot;
+        const sideLbl = cranio.sided ? (isR ? " (DER)" : " (IZQ)") : "";
+        cranioSvg = `
+          <g>
+            <ellipse cx="${cx2}" cy="${p2.cy}" rx="${p2.rx}" ry="${p2.ry}" transform="rotate(${rot2} ${cx2} ${p2.cy})" fill="rgba(245, 158, 11, 0.28)" stroke="#d97706" stroke-width="4" stroke-dasharray="10 7" />
+            <rect x="${cx2 - 74}" y="${p2.cy - 13}" width="148" height="24" rx="12" fill="rgba(120, 53, 15, 0.9)" stroke="#fbbf24" stroke-width="1.5" />
+            <text x="${cx2}" y="${p2.cy + 3}" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11.5" font-weight="800" fill="#fef3c7">CAMPO ESTÉRIL${sideLbl}</text>
           </g>
         `;
       }
@@ -1500,22 +1607,27 @@
       });
 
       const nodesSvg = visibleElectrodes.map((e) => {
-        const isHighlighted = !isFiltered || hlSet.has(e.id);
+        const isConflict = conflictSet.has(e.id);
+        const isAlt = altSet.has(e.id);
+        const isHighlighted = !isFiltered || hlSet.has(e.id) || isConflict || isAlt;
         const isSelected = e.id === selectedElecId;
-        const bg = elecColor(e.group);
+        const bg = isConflict ? "#b91c1c" : elecColor(e.group);
         const r = (e.group === "mnio-motor" || e.group === "mnio-sensory") ? 20 : 21;
         const fontSize = e.id.length >= 3 ? 12 : 13.5;
 
         return `
           <g class="elec-node ${isHighlighted ? "" : "dimmed"} ${isSelected ? "selected" : ""}" data-elec-id="${e.id}">
-            ${isSelected ? `<circle cx="${e.x}" cy="${e.y}" r="${r + 9}" fill="none" stroke="#f59e0b" stroke-width="4" stroke-dasharray="5 3" />` : ""}
-            <circle class="elec-bg" cx="${e.x}" cy="${e.y}" r="${r}" fill="${bg}" stroke="#ffffff" stroke-width="3" />
+            ${isAlt ? `<circle cx="${e.x}" cy="${e.y}" r="${r + 7}" fill="none" stroke="#10b981" stroke-width="4.5" />` : ""}
+            ${isConflict ? `<circle cx="${e.x}" cy="${e.y}" r="${r + 7}" fill="none" stroke="#f59e0b" stroke-width="4" stroke-dasharray="5 3" />` : ""}
+            ${isSelected ? `<circle cx="${e.x}" cy="${e.y}" r="${r + 11}" fill="none" stroke="#f59e0b" stroke-width="4" stroke-dasharray="5 3" />` : ""}
+            <circle class="elec-bg" cx="${e.x}" cy="${e.y}" r="${r}" fill="${bg}" stroke="${isConflict ? "#fde68a" : "#ffffff"}" stroke-width="3" />
             <text x="${e.x}" y="${e.y + 4.5}" text-anchor="middle" font-family="Consolas, monospace" font-size="${fontSize}" font-weight="800" fill="#ffffff" pointer-events="none">${e.id}</text>
+            ${isConflict ? `<circle cx="${e.x + r * 0.72}" cy="${e.y - r * 0.72}" r="9" fill="#f59e0b" /><text x="${e.x + r * 0.72}" y="${e.y - r * 0.72 + 3.5}" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11" font-weight="900" fill="#111827" pointer-events="none">✕</text>` : ""}
           </g>
         `;
       }).join("");
 
-      svgEl.innerHTML = guidesSvg + connSvg + nodesSvg;
+      svgEl.innerHTML = guidesSvg + cranioSvg + connSvg + nodesSvg;
 
       svgEl.querySelectorAll("[data-elec-id]").forEach((node) => {
         node.addEventListener("click", () => {
@@ -1611,6 +1723,29 @@
       btnMNIO.classList.toggle("active", showMNIO);
       if (activeHead3D) activeHead3D.setShowMNIO(showMNIO);
       renderSVG();
+    });
+
+    // Eventos del Simulador de Campo Quirúrgico / Craneotomía
+    contentEl.querySelectorAll("[data-cranio-id]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        contentEl.querySelectorAll("[data-cranio-id]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeCranioId = btn.dataset.cranioId;
+        const cr = getActiveCraniotomy();
+        if (activeHead3D) activeHead3D.setCraniotomy(cr, cranioSide);
+        renderSVG();
+      });
+    });
+
+    contentEl.querySelectorAll("[data-cranio-side]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        contentEl.querySelectorAll("[data-cranio-side]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        cranioSide = btn.dataset.cranioSide;
+        const cr = getActiveCraniotomy();
+        if (activeHead3D) activeHead3D.setCraniotomy(cr, cranioSide);
+        renderSVG();
+      });
     });
 
     applyViewMode(viewMode);
@@ -2043,6 +2178,7 @@
     DATA.cranialNerves.forEach((c) => searchIndex.push({ cat: "Par Craneal", title: c.par, desc: `${c.musculo} · ${c.cirugia}`, route: "myotomes" }));
     DATA.map1020.electrodes.forEach((e) => searchIndex.push({ cat: "Mapa Axial 10-20", title: `Electrodo ${e.id} (${e.alt})`, desc: `${e.cortex} — ${e.use}`, route: "map1020" }));
     DATA.map1020.presets.forEach((p) => searchIndex.push({ cat: "Montaje 10-20", title: p.name, desc: p.summary, route: "map1020", extra: p.id }));
+    DATA.map1020.craniotomies.filter((c) => c.id !== "none").forEach((c) => searchIndex.push({ cat: "Craneotomía 3D 10-20", title: `Abordaje ${c.name}`, desc: `${c.short} — ${c.summary}`, route: "map1020" }));
     DATA.iomax.protocols.forEach((p) => searchIndex.push({ cat: "Cadwell IOMAX (CSS)", title: `IOMAX · ${p.name} (${p.short})`, desc: `${p.hardware} — ${p.cssTips}`, route: "iomax", extra: p.id }));
   }
   buildSearchIndex();
@@ -2087,9 +2223,9 @@
   /* ------------------------------------------------------------------------
      INSTALACIÓN OFFLINE (PWA + PRECARGA VERIFICADA DE CACHÉ + PORTABLE)
      ------------------------------------------------------------------------ */
-  const APP_VERSION = "1.6.0";
-  const APP_BUILD = "2026-12-17-08";
-  const OFFLINE_CACHE_NAME = "atlas-mnio-v1.6.0";
+  const APP_VERSION = "1.7.0";
+  const APP_BUILD = "2026-12-17-09";
+  const OFFLINE_CACHE_NAME = "atlas-mnio-v1.7.0";
   const OFFLINE_ASSETS = [
     "./",
     "./index.html",

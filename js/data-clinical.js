@@ -988,6 +988,141 @@ window.MNIO_DATA = {
       { paso: "2. Línea Coronal (A1 – A2)", desc: "Mida entre ambos puntos preauriculares pasando por Cz. El 10 % arriba de A1/A2 son T3/T4; el 30 % (20 % lateral a Cz) son C3/C4; el punto medio Cz–C3/C4 son C1/C2." },
       { paso: "3. Electrodos PESS (CP3, CPz, CP4)", desc: "Retroceda exactamente 2 cm (o 10 %) hacia posterior desde C3, Cz y C4 para situarse sobre el giro postcentral somatosensorial (S1)." },
       { paso: "4. Electrodos PEM (M1–M4 / C1–C4)", desc: "Avance 1–2 cm hacia anterior desde C1/C2 y C3/C4 para proyectarse directamente sobre el giro precentral (corteza motora primaria) con menor umbral eléctrico." }
+    ],
+    craniotomies: [
+      {
+        id: "none",
+        name: "Sin craneotomía (Estándar)",
+        sided: false,
+        short: "Columna / Posición canónica",
+        summary: "Todos los electrodos 10-20 y 10-10 MNIO permanecen en sus ubicaciones estándar sin interferencia de campo estéril.",
+        patch3d: null,
+        patch2d: null,
+        conflictL: [], conflictR: [],
+        altL: [], altR: [],
+        camL: { yaw: -0.58, pitch: 0.54 }, camR: { yaw: 0.58, pitch: 0.54 },
+        rules: []
+      },
+      {
+        id: "pterional",
+        name: "Pterional / Frontotemporal",
+        sided: true,
+        short: "Aneurisma ACM · Ínsula · Ala Esfenoidal",
+        summary: "El colgajo frontotemporal invade la región anterior-lateral ipsilateral (Fp1/F7/F3/T3 en izquierda o Fp2/F8/F4/T4 en derecha) y roza el borde anterior de M3/C3 (o M4/C4).",
+        patch3d: { thetaDeg: 62, phiDeg: -50, radTheta: 24, radPhi: 32 },
+        patch2d: { cx: 335, cy: 390, rx: 78, ry: 118, rot: -26 },
+        conflictL: ["Fp1", "F7", "F3", "T3", "M3"],
+        conflictR: ["Fp2", "F8", "F4", "T4", "M4"],
+        altL: ["M1", "M2", "C1", "C2", "CP3", "CP4", "Fp2", "Cz"],
+        altR: ["M1", "M2", "C1", "C2", "CP3", "CP4", "Fp1", "Cz"],
+        camL: { yaw: -0.95, pitch: 0.34 },
+        camR: { yaw: 0.95, pitch: 0.34 },
+        rules: [
+          { mod: "PEM (tcMEP / TCS-9)", accion: "Sustituir M3–M4 / C3–C4 por montaje paramediano M1–M2 o C1–C2 (o Cz–Fz) bien alejado del colgajo; en aneurismas/ínsula complementar con tira subdural dcMEP." },
+          { mod: "PESS Mediano (N20)", accion: "CP3 y CP4 suelen quedar libres por detrás de la incisión. Si Fz queda cerca del borde estéril, referenciar a Fp contralateral (Fp2 o Fp1) o mastoides contralateral." },
+          { mod: "EEG Vascular / Carótida", accion: "Desplazar el electrodo frontopolar ipsilateral hacia Fpz y utilizar canales centrales/posteriores (C–O) y contralaterales como control de simetría." }
+        ]
+      },
+      {
+        id: "frontoparietal",
+        name: "Frontoparietal / Perirolándico",
+        sided: true,
+        short: "Glioma Motor/Sensitivo · Cavernoma",
+        summary: "La craneotomía expone directamente la convexidad rolándica ipsilateral, ocupando F3, M3, C3, CP3 y P3 (o sus pares derechos).",
+        patch3d: { thetaDeg: 40, phiDeg: -92, radTheta: 22, radPhi: 34 },
+        patch2d: { cx: 365, cy: 550, rx: 72, ry: 128, rot: 0 },
+        conflictL: ["F3", "M3", "C3", "CP3", "P3"],
+        conflictR: ["F4", "M4", "C4", "CP4", "P4"],
+        altL: ["Cz", "CPz", "C2", "M2", "CP4", "Fz", "O1"],
+        altR: ["Cz", "CPz", "C1", "M1", "CP3", "Fz", "O2"],
+        camL: { yaw: -1.48, pitch: 0.56 },
+        camR: { yaw: 1.48, pitch: 0.56 },
+        rules: [
+          { mod: "PESS Mediano / Surco Central", accion: "CP ipsilateral queda dentro de la craneotomía: usar tira subdural directa sobre corteza (Inversión de Fase N20/P20) en el lado operado y mantener CP contralateral + C5S–Fz." },
+          { mod: "PEM (Motor)", accion: "El estándar de oro es colocar tira subdural fija sobre giro precentral (dcMEP continuo). Como respaldo transcraneal en TCS-9, emplear par Cz–M contralateral o C1–C2 si la incisión es lateral." },
+          { mod: "Mapeo Subcortical + ECoG", accion: "El retorno anódico (+) de la sonda monopolar catódica (−) debe colocarse en Fz o borde frontal contralateral, completamente fuera del colgajo." }
+        ]
+      },
+      {
+        id: "parasagital",
+        name: "Parasagital / Interhemisférico",
+        sided: true,
+        short: "Meningioma Falcino · AMS · Calloso",
+        summary: "El abordaje cruza o bordea la línea media superior (Fz, Cz, CPz, M1/C1 o M2/C2 y Pz), impidiendo colocar electrodos centrales sagitales.",
+        patch3d: { thetaDeg: 16, phiDeg: -90, radTheta: 22, radPhi: 55 },
+        patch2d: { cx: 468, cy: 545, rx: 68, ry: 145, rot: 0 },
+        conflictL: ["Fz", "Cz", "CPz", "M1", "C1", "Pz"],
+        conflictR: ["Fz", "Cz", "CPz", "M2", "C2", "Pz"],
+        altL: ["M3", "M4", "C3", "C4", "CP3", "CP4", "Fpz", "C5S", "A2"],
+        altR: ["M3", "M4", "C3", "C4", "CP3", "CP4", "Fpz", "C5S", "A1"],
+        camL: { yaw: -2.6, pitch: 1.15 },
+        camR: { yaw: 2.6, pitch: 1.15 },
+        rules: [
+          { mod: "PESS Tibial Posterior (P37)", accion: "Sin CPz ni Fz: utilizar derivación transcortical CP3–CP4 (CPi–CPc, excelente para el dipolo paradójico de P37) y canal subcortical Fpz–C5S (P31, 100 % fuera del campo)." },
+          { mod: "PESS Mediano (N20)", accion: "Referenciar CP3 y CP4 entre sí (CPc–CPi) y hacia Fpz o referencia auricular contralateral (A1/A2) en lugar de Fz." },
+          { mod: "PEM (tcMEP / TCS-9)", accion: "Usar montaje lateral M3–M4 o C3–C4 (bien alejados de la línea media) y complementar con tira subdural interhemisférica para el área motora del pie." }
+        ]
+      },
+      {
+        id: "retrosigmoid",
+        name: "Suboccipital Retrosigmoideo (APC)",
+        sided: true,
+        short: "Schwannoma Vestibular · DMV Facial",
+        summary: "Incisión retromastoidea ipsilateral que ocupa la mastoides (A1/A2 posterior), T5/T6 y el borde lateral de O1/O2; deja completamente libres todos los electrodos centrales y frontales.",
+        patch3d: { thetaDeg: 74, phiDeg: -136, radTheta: 20, radPhi: 26 },
+        patch2d: { cx: 312, cy: 735, rx: 66, ry: 82, rot: 35 },
+        conflictL: ["A1", "T5", "O1"],
+        conflictR: ["A2", "T6", "O2"],
+        altL: ["Cz", "A2", "CP3", "CP4", "M1", "M2", "C5S"],
+        altR: ["Cz", "A1", "CP3", "CP4", "M1", "M2", "C5S"],
+        camL: { yaw: -2.25, pitch: 0.22 },
+        camR: { yaw: 2.25, pitch: 0.22 },
+        rules: [
+          { mod: "PEATC / BAEP (VIII Par)", accion: "NO colocar electrodo en mastoides ipsilateral (está en la incisión): mover A1/A2 hacia el trago o lóbulo auricular anterior (o usar electrodo de conducto tiptrode) sellado con apósito impermeable." },
+          { mod: "PESS y PEM", accion: "CP3, CP4, CPz, Fz, M1–M2 y M3–M4 quedan 100 % libres. Si la incisión baja cerca de C5S, desplazar el electrodo cervical a C7S o usar Fpz–A contralateral." },
+          { mod: "fEMG / LSR (VII Par)", accion: "Colocar agujas faciales (orbicular ojos, labios, mentoniano) en la cara anterior antes de cubrir con campos estériles y verificar impedancias antes de fijar la cabeza en Mayfield." }
+        ]
+      },
+      {
+        id: "midline_post",
+        name: "Suboccipital Línea Media (Fosa Post.)",
+        sided: false,
+        short: "4º Ventrículo · Foramen Magno · Chiari",
+        summary: "Abordaje posterior medio desde el Inión hacia la nuca cervical: ocupa directamente C5S y el polo occipital inferior (Oz, borde de O1/O2).",
+        patch3d: { thetaDeg: 94, phiDeg: 180, radTheta: 25, radPhi: 28 },
+        patch2d: { cx: 500, cy: 878, rx: 86, ry: 72, rot: 0 },
+        conflictL: ["C5S", "Oz", "O1", "O2"],
+        conflictR: ["C5S", "Oz", "O1", "O2"],
+        altL: ["CP3", "CP4", "CPz", "Fz", "Cz", "A1", "A2", "M1", "M2"],
+        altR: ["CP3", "CP4", "CPz", "Fz", "Cz", "A1", "A2", "M1", "M2"],
+        camL: { yaw: Math.PI, pitch: 0.08 },
+        camR: { yaw: Math.PI, pitch: 0.08 },
+        rules: [
+          { mod: "PESS Subcortical (N13 / P31)", accion: "C5S cae sobre la incisión: sustituir C5S por electrodo cervical anterior (AC / hueco supraesternal) o usar derivación Fpz–A1/A2 (mastoides/lóbulo) manteniendo CPc–Fz y CPz–Fz intactos." },
+          { mod: "PEATC y PEM", accion: "Cz, A1/A2 (trago/lóbulo), M1–M2 y M3–M4 están completamente despejados. Fijar muy bien los corkscrew y protector bucal si el paciente va en decúbito prono." },
+          { mod: "Mapeo Piso 4º Ventrículo", accion: "Preparar tubo endotraqueal EMG (par X), agujas en lengua (XII) y cara (VII) antes de girar a prono." }
+        ]
+      },
+      {
+        id: "bifrontal",
+        name: "Bifrontal / Bicoronal",
+        sided: false,
+        short: "Surco Olfatorio · Selar · Base Anterior",
+        summary: "Incisión bicoronal y colgajo bifrontal que ocupan toda la región frontal bilateral (Fpz, Fp1, Fp2, Fz, F3, F4).",
+        patch3d: { thetaDeg: 58, phiDeg: 0, radTheta: 25, radPhi: 52 },
+        patch2d: { cx: 500, cy: 338, rx: 145, ry: 88, rot: 0 },
+        conflictL: ["Fpz", "Fp1", "Fp2", "Fz", "F3", "F4"],
+        conflictR: ["Fpz", "Fp1", "Fp2", "Fz", "F3", "F4"],
+        altL: ["CP3", "CP4", "CPz", "C1", "C2", "C3", "C4", "A1", "A2", "O1", "Oz", "O2", "C5S"],
+        altR: ["CP3", "CP4", "CPz", "C1", "C2", "C3", "C4", "A1", "A2", "O1", "Oz", "O2", "C5S"],
+        camL: { yaw: 0, pitch: 0.42 },
+        camR: { yaw: 0, pitch: 0.42 },
+        rules: [
+          { mod: "PESS (Sin Fz ni Fpz)", accion: "Usar CP3–CP4 (transcortical) y referenciar CP3, CP4 y CPz hacia auriculares ligados (A1+A2) o mastoides; registrar subcortical en C5S–A1/A2." },
+          { mod: "PEV (Vía Visual / Quiasma)", accion: "O1, Oz y O2 quedan totalmente libres: referenciarlos a A1+A2 ligados o Cz (en lugar de Fz). Proteger bien los goggles LED y electrodos ERG bajo el colgajo frontal." },
+          { mod: "PEM (tcMEP / TCS-9)", accion: "Colocar electrodos en C1–C2 o C3–C4 (detrás de la incisión bicoronal; si el colgajo es muy posterior, desplazar 1 cm hacia posterior y comprobar umbral)." }
+        ]
+      }
     ]
   },
 
