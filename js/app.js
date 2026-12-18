@@ -14,6 +14,10 @@
   const searchInput = document.getElementById("globalSearch");
   const searchResultsEl = document.getElementById("searchResults");
   const btnAlertProtocol = document.getElementById("btnAlertProtocol");
+  const btnUpdateApp = document.getElementById("btnUpdateApp");
+  const updateIcon = document.getElementById("updateIcon");
+  const updateLabel = document.getElementById("updateLabel");
+  const appToast = document.getElementById("appToast");
   const btnTabletMode = document.getElementById("btnTabletMode");
   const tabletModeLabel = document.getElementById("tabletModeLabel");
   const btnFullscreen = document.getElementById("btnFullscreen");
@@ -1788,9 +1792,155 @@
     if (!e.target.closest(".search-wrap")) searchResultsEl.classList.remove("open");
   });
 
-  // Registrar Service Worker para caché offline en GitHub Pages / HTTPS
+  /* ------------------------------------------------------------------------
+     ACTUALIZACIÓN AUTOMÁTICA Y SINCRONIZACIÓN DE CACHÉ (GITHUB PAGES / PWA)
+     ------------------------------------------------------------------------ */
+  const APP_VERSION = "1.1.0";
+  const APP_BUILD = "2026-12-17-01";
+  let swRegistration = null;
+  let updateAvailable = false;
+  let latestRemoteInfo = null;
+  let lastUpToDateClick = 0;
+  let toastTimer = null;
+
+  function showToast(msg, durationMs) {
+    if (!appToast) return;
+    appToast.textContent = msg;
+    appToast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => appToast.classList.remove("show"), durationMs || 4200);
+  }
+
+  function markUpdateReady(remoteInfo) {
+    updateAvailable = true;
+    latestRemoteInfo = remoteInfo || latestRemoteInfo;
+    if (btnUpdateApp) btnUpdateApp.classList.add("btn-update-ready");
+    if (updateLabel) {
+      updateLabel.textContent = remoteInfo && remoteInfo.version ? `Nueva v${remoteInfo.version}` : "Nueva versión";
+    }
+  }
+
+  async function applyAppUpdate() {
+    if (!navigator.onLine) {
+      showToast("Sin conexión a internet: se conserva tu versión offline en caché.");
+      return;
+    }
+    if (updateIcon) updateIcon.classList.add("spin");
+    if (updateLabel) updateLabel.textContent = "Actualizando...";
+    showToast("Descargando la última versión de Atlas Clínico MNIO...");
+
+    try {
+      if (swRegistration) {
+        if (swRegistration.waiting) {
+          swRegistration.waiting.postMessage({ type: "SKIP_WAITING" });
+        }
+        await swRegistration.update().catch(() => {});
+      }
+      if ("caches" in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map((k) => caches.delete(k)));
+      }
+    } catch (e) {
+      // Continuar con recarga limpia
+    }
+
+    const url = new URL(window.location.href);
+    url.searchParams.set("v", Date.now().toString());
+    window.location.replace(url.toString());
+  }
+
+  async function checkForUpdates(isManual) {
+    const isRemote = (location.protocol === "https:" || location.protocol === "http:");
+    if (!isRemote) {
+      if (isManual) {
+        showToast("Modo archivo local (file://). Para actualización automática abre la versión en GitHub Pages.", 5200);
+      }
+      return;
+    }
+    if (!navigator.onLine) {
+      if (isManual) showToast("Sin conexión — funcionando en modo offline seguro con la caché local.");
+      return;
+    }
+
+    if (isManual && updateIcon) updateIcon.classList.add("spin");
+
+    try {
+      if (swRegistration) {
+        swRegistration.update().catch(() => {});
+      }
+      const res = await fetch(`./version.json?t=${Date.now()}`, { cache: "no-store" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const info = await res.json();
+
+      if (info && info.build && info.build !== APP_BUILD) {
+        markUpdateReady(info);
+        if (isManual) {
+          await applyAppUpdate();
+          return;
+        } else {
+          showToast(`¡Actualización disponible (v${info.version})! Toca "Nueva v${info.version}" arriba para aplicarla.`, 6500);
+        }
+      } else if (isManual) {
+        const now = Date.now();
+        if (now - lastUpToDateClick < 10000) {
+          await applyAppUpdate();
+          return;
+        }
+        lastUpToDateClick = now;
+        showToast(`Atlas MNIO está al día (v${APP_VERSION}). Toca "Actualizar" de nuevo para forzar recarga de caché.`, 4800);
+      }
+    } catch (err) {
+      if (isManual) {
+        showToast("No se pudo comprobar en línea; conservando versión offline actual.");
+      }
+    } finally {
+      if (updateIcon) updateIcon.classList.remove("spin");
+    }
+  }
+
+  if (btnUpdateApp) {
+    btnUpdateApp.addEventListener("click", () => {
+      if (updateAvailable) {
+        applyAppUpdate();
+      } else {
+        checkForUpdates(true);
+      }
+    });
+  }
+
+  // Registrar Service Worker y detectar actualizaciones en segundo plano
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
-    navigator.serviceWorker.register("./sw.js").catch(() => {});
+    navigator.serviceWorker.register("./sw.js").then((reg) => {
+      swRegistration = reg;
+      if (reg.waiting) markUpdateReady(latestRemoteInfo);
+      reg.addEventListener("updatefound", () => {
+        const newWorker = reg.installing;
+        if (!newWorker) return;
+        newWorker.addEventListener("statechange", () => {
+          if (newWorker.state === "installed" && navigator.serviceWorker.controller) {
+            markUpdateReady(latestRemoteInfo);
+            showToast("Nueva versión lista en segundo plano. Toca el botón verde para actualizar.", 6000);
+          }
+        });
+      });
+    }).catch(() => {});
+  }
+
+  // Comprobación automática al abrir, al volver a la app y al recuperar red
+  if (location.protocol === "https:" || location.protocol === "http:") {
+    setTimeout(() => checkForUpdates(false), 2000);
+    setInterval(() => checkForUpdates(false), 180000);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") checkForUpdates(false);
+    });
+    window.addEventListener("online", () => checkForUpdates(false));
+  }
+
+  // Limpiar parámetro ?v= tras recarga de actualización
+  if (window.location.search.includes("v=") && window.history && window.history.replaceState) {
+    const cleanUrl = new URL(window.location.href);
+    cleanUrl.searchParams.delete("v");
+    window.history.replaceState({}, document.title, cleanUrl.pathname + cleanUrl.hash);
   }
 
   // Inicio

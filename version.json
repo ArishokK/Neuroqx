@@ -1,0 +1,6 @@
+{
+  "version": "1.1.0",
+  "build": "2026-12-17-01",
+  "updatedAt": "2026-12-17",
+  "notes": "Botón de actualización automática, detección de nuevas versiones y despliegue rápido en GitHub Pages."
+}

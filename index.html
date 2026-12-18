@@ -127,6 +127,16 @@
             <span>Protocolo de Alerta</span>
           </button>
 
+          <button id="btnUpdateApp" class="btn" title="Buscar y aplicar actualizaciones automáticamente desde GitHub Pages">
+            <svg id="updateIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <polyline points="1 20 1 14 7 14"></polyline>
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+            </svg>
+            <span id="updateLabel" class="hide-sm-label">Actualizar</span>
+            <span id="updateDot" class="update-dot" aria-hidden="true"></span>
+          </button>
+
           <button id="btnTabletMode" class="btn" title="Alternar interfaz optimizada para tablet (pantalla ancha y controles táctiles)">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
               <rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect>
@@ -209,6 +219,9 @@
       <div id="modalBody" class="modal-body"></div>
     </div>
   </div>
+
+  <!-- Notificación Toast discreta para estado de actualización -->
+  <div id="appToast" class="app-toast" role="status" aria-live="polite"></div>
 
   <!-- Scripts clásicos compatibles con file:// y HTTP sin build -->
   <script src="js/data-clinical.js"></script>

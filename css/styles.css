@@ -1701,3 +1701,80 @@ img {
     max-width: none;
   }
 }
+
+/* ==========================================================================
+   BOTÓN DE ACTUALIZACIÓN AUTOMÁTICA Y TOAST DE ESTADO
+   ========================================================================== */
+.update-dot {
+  display: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--status-ok);
+  box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+  animation: pulseDot 1.6s infinite;
+}
+
+.btn-update-ready {
+  background: var(--status-ok-bg);
+  color: var(--status-ok);
+  border-color: var(--status-ok-border);
+}
+
+.btn-update-ready .update-dot {
+  display: inline-block;
+}
+
+@keyframes pulseDot {
+  0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.75); }
+  70% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
+
+@keyframes spinIcon {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.spin {
+  animation: spinIcon 0.85s linear infinite;
+}
+
+.app-toast {
+  position: fixed;
+  right: 20px;
+  bottom: 24px;
+  z-index: 120;
+  max-width: 380px;
+  background: #0b1322;
+  color: #f8fafc;
+  border: 1px solid rgba(56, 189, 248, 0.38);
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-lg);
+  opacity: 0;
+  transform: translateY(14px);
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.app-toast.show {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+[data-layout="tablet"] .app-toast {
+  bottom: calc(82px + env(safe-area-inset-bottom));
+}
+
+@media (max-width: 1024px) {
+  .app-toast {
+    bottom: calc(82px + env(safe-area-inset-bottom));
+    left: 16px;
+    right: 16px;
+    max-width: none;
+  }
+}
