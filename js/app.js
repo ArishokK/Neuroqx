@@ -942,35 +942,17 @@
   }
 
   /* ------------------------------------------------------------------------
-     VISTA 5: PRUEBAS ESPECIALES
+     VISTA 5: PRUEBAS ESPECIALES (7 LÁMINAS INDIVIDUALES + 7 TRAZADOS 1-A-1)
      ------------------------------------------------------------------------ */
   function renderSpecial(initialSubtab) {
     const d = DATA.special;
     let activeTestId = initialSubtab || "phase";
-    function plateKeyForTest(tid) {
-      if (tid === "dcs") return "subcortical";
-      if (tid === "lsr" || tid === "late") return "lsrLate";
-      return "triptych";
-    }
-    let activePlateKey = plateKeyForTest(activeTestId);
 
     contentEl.innerHTML = `
       <div class="stack-lg">
         ${buildSectionHeaderHTML(d)}
 
-        <!-- Selector de Lámina Anatómica Realista (3 láminas sincronizadas) -->
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
-          <div class="pill-group" id="specialPlateSwitch">
-            <button class="pill-btn ${activePlateKey === "triptych" ? "active" : ""}" data-plate-key="triptych">Lámina 5A: Surco Central · PEATC · BCR</button>
-            <button class="pill-btn ${activePlateKey === "subcortical" ? "active" : ""}" data-plate-key="subcortical">Lámina 5B: Mapeo Cortical y Subcortical</button>
-            <button class="pill-btn ${activePlateKey === "lsrLate" ? "active" : ""}" data-plate-key="lsrLate">Lámina 5C: Lateral Spread · Onda F y Reflejo H</button>
-          </div>
-          <span style="font-size:0.78rem;color:var(--text-muted);">La lámina y el osciloscopio se sincronizan con la prueba activa</span>
-        </div>
-
-        <div id="specialPlateMount"></div>
-
-        <!-- Navegador de las 7 Pruebas Especiales -->
+        <!-- Selector Principal de las 7 Pruebas Especiales (cambia lámina + ficha + trazado juntos) -->
         <div class="subtabs-bar" id="specialTabs">
           ${d.tests.map((t) => `
             <button class="subtab-btn ${t.id === activeTestId ? "active" : ""}" data-special-tab="${t.id}">
@@ -978,6 +960,8 @@
             </button>
           `).join("")}
         </div>
+
+        <div id="specialPlateMount"></div>
 
         <div id="specialDetailBox"></div>
 
@@ -1005,16 +989,8 @@
       </div>
     `;
 
-    function renderPlate(key) {
-      activePlateKey = key;
-      contentEl.querySelectorAll("[data-plate-key]").forEach((b) => {
-        b.classList.toggle("active", b.dataset.plateKey === key);
-      });
-      const plateObj = key === "subcortical"
-        ? d.plateSubcortical
-        : key === "lsrLate"
-        ? d.plateLsrLate
-        : { image: d.image, title: d.title, plateCaption: d.plateCaption, pins: d.pins };
+    function renderPlateForTest(testId) {
+      const plateObj = (d.plates && d.plates[testId]) || d.plates.phase;
       const mount = contentEl.querySelector("#specialPlateMount");
       mount.innerHTML = buildAnatPlateHTML(plateObj);
       wireAnatPlate(plateObj);
@@ -1175,7 +1151,7 @@
       `;
     }
 
-    renderPlate(activePlateKey);
+    renderPlateForTest(activeTestId);
     renderTestDetail(activeTestId);
     const specialSimCtrl = SIM.initSpecial(contentEl, activeTestId);
 
@@ -1203,20 +1179,13 @@
       navigate("map1020", btnMapJump.dataset.mapTarget || "all");
     });
 
-    contentEl.querySelectorAll("[data-plate-key]").forEach((btn) => {
-      btn.addEventListener("click", () => renderPlate(btn.dataset.plateKey));
-    });
-
     contentEl.querySelectorAll("[data-special-tab]").forEach((btn) => {
       btn.addEventListener("click", () => {
         contentEl.querySelectorAll("[data-special-tab]").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         const id = btn.dataset.specialTab;
+        renderPlateForTest(id);
         renderTestDetail(id);
-        // Sincronizar lámina anatómica
-        const targetPlate = plateKeyForTest(id);
-        if (targetPlate !== activePlateKey) renderPlate(targetPlate);
-        // Sincronizar visualizador de trazados y acceso a Mapa 10-20
         specialSimCtrl.setMode(id);
         updateMapJumpFor(id);
       });
@@ -1848,14 +1817,15 @@
     const sections = [DATA.ssep, DATA.mep, DATA.temg, DATA.femg, DATA.special];
     sections.forEach((sec) => {
       searchIndex.push({ cat: sec.badge, title: sec.title, desc: sec.subtitle, route: sec.id });
-      sec.pins.forEach((p) => searchIndex.push({ cat: sec.badge + " · Anatomía", title: p.title, desc: p.tag + " — " + p.desc, route: sec.id }));
+      (sec.pins || []).forEach((p) => searchIndex.push({ cat: sec.badge + " · Anatomía", title: p.title, desc: p.tag + " — " + p.desc, route: sec.id }));
     });
     DATA.ssep.waves.forEach((w) => searchIndex.push({ cat: "PESS · Onda", title: `${w.onda} (${w.nervio})`, desc: `${w.montaje} · ${w.generador}`, route: "ssep" }));
     DATA.temg.thresholds.forEach((t) => searchIndex.push({ cat: "tEMG · Umbral", title: t.region, desc: `Seguro: ${t.seguro} | Alarma: ${t.alerta}`, route: "temg" }));
     DATA.femg.patterns.forEach((p) => searchIndex.push({ cat: "fEMG · Patrón", title: p.nombre, desc: p.significado, route: "femg" }));
     DATA.special.tests.forEach((t) => searchIndex.push({ cat: "Pruebas Especiales", title: `${t.name} (${t.short})`, desc: t.indication, route: "special", extra: t.id }));
-    DATA.special.plateSubcortical.pins.forEach((p) => searchIndex.push({ cat: "Mapeo Subcortical · Anatomía", title: p.title, desc: p.tag + " — " + p.desc, route: "special", extra: "dcs" }));
-    DATA.special.plateLsrLate.pins.forEach((p) => searchIndex.push({ cat: "Pruebas Especiales · Anatomía", title: p.title, desc: p.tag + " — " + p.desc, route: "special", extra: p.num <= 4 ? "lsr" : "late" }));
+    Object.entries(DATA.special.plates).forEach(([tid, pl]) => {
+      (pl.pins || []).forEach((p) => searchIndex.push({ cat: "Pruebas Especiales · Anatomía", title: p.title, desc: p.tag + " — " + p.desc, route: "special", extra: tid }));
+    });
     DATA.procedures.forEach((p) => searchIndex.push({ cat: "Matriz Cirugías", title: p.cirugia, desc: p.modalidades.join(", "), route: "procedures" }));
     DATA.anesthesia.forEach((a) => searchIndex.push({ cat: "Anestesia", title: a.farmaco, desc: a.nota, route: "anesthesia" }));
     DATA.myotomes.forEach((m) => searchIndex.push({ cat: "Miotoma", title: `${m.raiz} — ${m.principal}`, desc: `${m.alternativo} (${m.nervio})`, route: "myotomes" }));
@@ -1905,9 +1875,9 @@
   /* ------------------------------------------------------------------------
      INSTALACIÓN OFFLINE (PWA + PRECARGA VERIFICADA DE CACHÉ + PORTABLE)
      ------------------------------------------------------------------------ */
-  const APP_VERSION = "1.3.1";
-  const APP_BUILD = "2026-12-17-04";
-  const OFFLINE_CACHE_NAME = "atlas-mnio-v1.3.1";
+  const APP_VERSION = "1.4.0";
+  const APP_BUILD = "2026-12-17-05";
+  const OFFLINE_CACHE_NAME = "atlas-mnio-v1.4.0";
   const OFFLINE_ASSETS = [
     "./",
     "./index.html",
@@ -1924,9 +1894,13 @@
     "./assets/mep-pathway.jpg",
     "./assets/temg-pedicle.jpg",
     "./assets/femg-neurotonic.jpg",
-    "./assets/special-tests.jpg",
+    "./assets/special-phase.jpg",
     "./assets/special-subcortical.jpg",
-    "./assets/special-lsr-late.jpg",
+    "./assets/special-baep.jpg",
+    "./assets/special-bcr.jpg",
+    "./assets/special-lsr.jpg",
+    "./assets/special-late.jpg",
+    "./assets/special-other.jpg",
     "./assets/axial-1020-head.jpg"
   ];
 
@@ -2034,7 +2008,7 @@
           <img src="assets/app-icon.jpg" alt="Ícono Atlas MNIO" style="width:62px;height:62px;border-radius:14px;object-fit:cover;border:1px solid var(--border-strong);flex-shrink:0;" />
           <div>
             <div style="font-weight:800;font-size:1rem;">Atlas Clínico MNIO <span class="mono" style="color:var(--accent-primary);">v${APP_VERSION}</span></div>
-            <div style="font-size:0.82rem;color:var(--text-secondary);">8 láminas anatómicas realistas + Modelo 3D 10-20 + 11 simuladores fisiológicos</div>
+            <div style="font-size:0.82rem;color:var(--text-secondary);">12 láminas anatómicas individuales + Modelo 3D 10-20 + 11 simuladores fisiológicos</div>
           </div>
         </div>
 

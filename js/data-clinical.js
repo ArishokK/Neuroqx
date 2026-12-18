@@ -366,181 +366,117 @@ window.MNIO_DATA = {
   },
 
   /* ------------------------------------------------------------------------
-     5. PRUEBAS ESPECIALES EN MNIO
+     5. PRUEBAS ESPECIALES EN MNIO (7 LÁMINAS INDIVIDUALES 1-A-1)
      ------------------------------------------------------------------------ */
   special: {
     id: "special",
     badge: "Pruebas Especiales",
     title: "Pruebas Especiales en MNIO",
-    subtitle: "Técnicas neurofisiológicas especializadas para localización funcional cortical/subcortical, preservación de pares craneales, tronco encefálico, arco sacro y perfusión cerebral.",
-    image: "assets/special-tests.jpg",
-    plateCaption: "Lámina 5 — Tríptico neuroanatómico de pruebas especiales: Inversión de fase y mapeo cortical (izq.), Vía auditiva de tronco PEATC I–V (centro) y Arco reflejo bulbocavernoso S2–S4 (der.).",
+    subtitle: "Técnicas neurofisiológicas especializadas para localización funcional cortical/subcortical, pares craneales, tronco encefálico, arco sacro y respuestas tardías. Cada prueba cuenta con su propia lámina anatómica y trazado sincronizado.",
+    image: "assets/special-phase.jpg",
     kpis: [
       { label: "Surco Central", value: "Inversión N20/P20" },
       { label: "Subcortical TCE", value: "Cátodo (−) · 1 mA≈1 mm" },
       { label: "Alarma PEATC", value: "Onda V > 1.0 ms" },
       { label: "LSR / Tardías", value: "LSR · Onda F · Refl. H" }
     ],
-    plateSubcortical: {
-      image: "assets/special-subcortical.jpg",
-      title: "Lámina 5B — Mapeo Cortical y Subcortical Motor / Lenguaje",
-      plateCaption: "Lámina 5B — Resección tumoral con tira subdural (dcMEP/ECoG), sonda/aspirador monopolar catódico (−) midiendo proximidad al tracto corticoespinal (1 mA ≈ 1 mm), fascículos del lenguaje (AF/SLF e IFOF) y registro mMEP contralateral.",
-      pins: [
-        {
-          num: 1, x: 11, y: 29, kind: "pin-warn",
-          title: "Electrodo de Retorno Remoto (Ánodo + en Subcorteza)",
-          tag: "Aguja Subdérmica en Fz / Borde Frontal Contralateral",
-          desc: "En estimulación monopolar subcortical, la sonda es CÁTODO (−) y esta aguja remota actúa como ÁNODO (+). Colocarlo en Fz o cuero cabelludo contralateral garantiza un campo radial limpio sin estimular musculatura facial local."
-        },
-        {
-          num: 2, x: 41, y: 16, kind: "pin-sensory",
-          title: "Tira Subdural Cortical (4 Contactos — dcMEP + ECoG)",
-          tag: "Giro Precentral · Monitoreo Continuo e Isquemia",
-          desc: "Tras localizar el giro precentral por inversión de fase, la tira queda fija para disparar dcMEP continuos (detecta isquemia de arterias perforantes) y registrar ECoG en vivo para alertar de postdescargas (afterdischarges)."
-        },
-        {
-          num: 3, x: 29, y: 36, kind: "pin-warn",
-          title: "Cavidad de Resección y Margen Tumoral Profundo",
-          tag: "Brain Shift · Aspirar Sangre/LCR antes de Mapear",
-          desc: "El desplazamiento cerebral intraoperatorio (brain shift) limita la neuronavegación; el mapeo subcortical en tiempo real define el límite funcional verdadero. Secar sangre/LCR evita fuga de corriente (shunting)."
-        },
-        {
-          num: 4, x: 35, y: 38, kind: "pin-motor",
-          title: "Sonda / Aspirador Monopolar Catódico (−) y Halo Eléctrico",
-          tag: "Taniguchi 5 pulsos · 0.5 ms · 250–500 Hz · 1 mA ≈ 1 mm",
-          desc: "La sonda monopolar (o aspirador dinámico continuo a 1–2 Hz) genera una esfera de corriente isotrópica. Con polaridad catódica (−) despolariza nodos de Ranvier del TCE a razón aproximada de 1 mA por cada 1 mm de distancia."
-        },
-        {
-          num: 5, x: 46, y: 45, kind: "pin-motor",
-          title: "Tracto Corticoespinal (Corona Radiada → Cápsula Interna)",
-          tag: "Somatotopía: Medial (MI) · Medio (MS) · Lateral (Cara)",
-          desc: "Las fibras convergen en embudo hacia el brazo posterior de la cápsula interna. A mayor profundidad, mayor densidad de axones: en cápsula interna un umbral de 2–3 mA exige detener resección por riesgo alto de hemiplejía."
-        },
-        {
-          num: 6, x: 56, y: 44, kind: "pin-teal",
-          title: "Fascículo Arqueado / SLF (Vía Dorsal del Lenguaje)",
-          tag: "Bipolar 50/60 Hz Despierto · Fonología / Articulación",
-          desc: "Conecta áreas temporales posteriores con corteza frontal inferior/premotora. Su estimulación bipolar (2–6 mA) en paciente despierto induce parafasias fonológicas, fallo de repetición o anartria/arresto del habla."
-        },
-        {
-          num: 7, x: 56, y: 58, kind: "pin-sensory",
-          title: "Fascículo Fronto-Occipital Inferior — IFOF (Vía Ventral)",
-          tag: "Bipolar 50/60 Hz Despierto · Red Semántica",
-          desc: "Recorre la cápsula externa/techo del asta temporal hacia el lóbulo frontal. Su estimulación provoca parafasias semánticas (sustitución por palabras de categoría relacionada) durante tareas de denominación de imágenes."
-        },
-        {
-          num: 8, x: 70, y: 76, kind: "pin-teal",
-          title: "Registro mMEP Miembro Superior (APB / FDI / Deltoides)",
-          tag: "Contralateral · Agujas Subdérmicas Pares · TOF 4/4",
-          desc: "APB y primer interóseo dorsal tienen la mayor representación motora y umbral más bajo; deben acompañarse de músculos proximales (deltoides, bíceps, extensores) y cara (orbicular labios/lengua) según somatotopía."
-        },
-        {
-          num: 9, x: 91, y: 58, kind: "pin-teal",
-          title: "Registro mMEP Miembro Inferior (Tibial Ant. / Abductor Hallux)",
-          tag: "Fibras Mediales del TCE · Tumores Parasagitales",
-          desc: "Esencial en lesiones frontoparietales mediales o parasagitales. Registrar cuádriceps, tibial anterior y abductor del hallux contralateral con filtros 30–3000 Hz y ventana 100 ms."
-        }
-      ]
-    },
-    plateLsrLate: {
-      image: "assets/special-lsr-late.jpg",
-      title: "Lámina B — Lateral Spread (LSR) y Respuestas Tardías (Onda F / Reflejo H)",
-      plateCaption: "Lámina 5B — Conflicto neurovascular AICA–VII par con transmisión efáptica (LSR, izq.) y arco reflejo S1 monosináptico del Reflejo H / circuito antidrómico-ortodrómico de la Onda F (der.).",
-      pins: [
-        {
-          num: 1, x: 16, y: 44, kind: "pin-motor",
-          title: "Conflicto Neurovascular en Zona REZ (AICA – VII Par)",
-          tag: "Descompresión Microvascular (DMV)",
-          desc: "Compresión pulsátil de la zona de entrada de la raíz (REZ) del nervio facial por un asa vascular (habitualmente AICA, PICA o arteria vertebral), causante de desmielinización focal y espasmo hemifacial."
-        },
-        {
-          num: 2, x: 20, y: 46, kind: "pin-warn",
-          title: "Transmisión Efáptica / Propagación Lateral Anormal",
-          tag: "Mecanismo Periférico + Hiperexcitabilidad Nuclear",
-          desc: "El impulso eléctrico de una rama facial cruza anormalmente hacia fibras de otra rama (efapsis en REZ y/o hiperexcitabilidad del núcleo facial en el puente), generando la LSR (~8–12 ms)."
-        },
-        {
-          num: 3, x: 33, y: 46, kind: "pin-sensory",
-          title: "Estimulación de Rama Cigomática del Nervio Facial",
-          tag: "0.1–0.2 ms · 5–20 mA · 1–2 Hz",
-          desc: "Estímulo bipolar/catódico sobre el arco cigomático (rama cigomática/temporal). Provoca respuesta directa (~3–4 ms) en orbicular de los ojos y, en espasmo hemifacial, respuesta tardía propagada (LSR) en mentoniano."
-        },
-        {
-          num: 4, x: 41, y: 76, kind: "pin-teal",
-          title: "Registro EMG en Músculo Mentoniano (Rama Mandibular)",
-          tag: "LSR Presente (~10 ms) → Abolida Post-Teflón",
-          desc: "Agujas subdérmicas pares registran la onda LSR propagada. También se monitoriza el sentido inverso (estímulo rama mandibular marginal → registro en orbicular de los ojos). Requiere TOF 4/4 (sin BNM)."
-        },
-        {
-          num: 5, x: 75, y: 17, kind: "pin-sensory",
-          title: "Ganglio Dorsal y Fibra Aferente Ia (Arco Reflejo H)",
-          tag: "Raíz Dorsal S1 · Estímulo Submáximo (0.5–1.0 ms)",
-          desc: "Las fibras gruesas Ia del huso muscular tienen umbral más bajo que los axones motores alfa; se reclutan selectivamente con pulsos largos (1 ms) a baja intensidad para generar el Reflejo H monosináptico."
-        },
-        {
-          num: 6, x: 84, y: 24, kind: "pin-motor",
-          title: "Motoneurona Alfa en Asta Anterior Medular (S1)",
-          tag: "Sinapsis Reflejo H · Rebote Antidrómico Onda F",
-          desc: "Centro integrador común: recibe la sinapsis monosináptica Ia del Reflejo H y genera el rebote motor antidrómico → ortodrómico de la Onda F (1–5 % del pool de motoneuronas). Muy sensible a anestesia profunda y shock espinal."
-        },
-        {
-          num: 7, x: 68, y: 63, kind: "pin-warn",
-          title: "Estimulación Nervio Tibial en Fosa Poplítea",
-          tag: "Cátodo Proximal · Submáximo (H) vs. Supramáximo (F)",
-          desc: "Pulso largo (0.5–1.0 ms, 0.2–0.5 Hz) submáximo evoca Reflejo H en sóleo; al incrementar a estímulo supramáximo el Reflejo H desaparece por colisión antidrómica. La Onda F requiere estímulo supramáximo (0.2 ms)."
-        },
-        {
-          num: 8, x: 68, y: 80, kind: "pin-teal",
-          title: "Registro EMG en Sóleo / Gastrocnemio Medial (S1)",
-          tag: "Onda M (~5 ms) · Reflejo H (~30 ms) · Onda F (~48 ms)",
-          desc: "Registra el CMAP directo (Onda M) seguido de la respuesta tardía correspondiente. Permite vigilar la integridad proximal de la raíz S1, el cono medular y el grado de espasticidad en rizotomía dorsal selectiva (SDR)."
-        }
-      ]
-    },
-    pins: [
-      {
-        num: 1, x: 20, y: 41, kind: "pin-sensory",
-        title: "Tira Subdural (4–8 Contactos) sobre Surco Central",
-        tag: "Inversión de Fase · N20 Postcentral / P20 Precentral",
-        desc: "Se coloca perpendicular al surco central supuesto y se estimula el nervio mediano contralateral. El cambio de polaridad (inversión de fase) entre dos contactos adyacentes localiza con precisión el surco de Rolando."
+    plates: {
+      phase: {
+        image: "assets/special-phase.jpg",
+        title: "Inversión de Fase — Localización del Surco Central (N20 / P20)",
+        plateCaption: "Lámina 5.1 — Tira subdural de 6 contactos perpendicular al surco central (contactos 1–3 sobre giro precentral P20; contactos 4–6 sobre giro postcentral N20) con estímulo del nervio mediano contralateral.",
+        pins: [
+          { num: 1, x: 27, y: 84, kind: "pin-sensory", title: "Estimulación Nervio Mediano Contralateral (Muñeca)", tag: "20–35 mA · 200–300 µs · 3.1–4.7 Hz", desc: "Se estimula el nervio mediano contralateral a la craneotomía para generar una respuesta somatosensorial cortical robusta de gran amplitud en el área de la mano (S1)." },
+          { num: 2, x: 56, y: 74, kind: "pin-sensory", title: "Vía Somatosensorial Ascendente (Tálamo VPL → S1)", tag: "Llegada a Área 3b (~20 ms)", desc: "La aferencia sensitiva alcanza la pared posterior del surco central (área 3b de Brodmann), generando un dipolo eléctrico tangencial horizontal." },
+          { num: 3, x: 61, y: 34, kind: "pin-motor", title: "Giro Precentral — Corteza Motora Primaria (P20)", tag: "Contactos 1–3 · Polaridad Positiva (Hacia abajo)", desc: "Los contactos situados por delante del surco central registran el polo positivo (P20/P22) del dipolo tangencial, identificando la corteza motora primaria." },
+          { num: 4, x: 65, y: 38, kind: "pin-warn", title: "Surco Central de Rolando (Inversión de Fase)", tag: "Exactamente entre Contactos 3 y 4", desc: "El cambio abrupto de polaridad (de P20 a N20) entre dos contactos adyacentes marca con precisión milimétrica la ubicación funcional del surco central, incluso con distorsión tumoral." },
+          { num: 5, x: 69, y: 40, kind: "pin-sensory", title: "Giro Postcentral — Corteza S1 Área 3b (N20)", tag: "Contactos 4–6 · Polaridad Negativa (Hacia arriba)", desc: "Los contactos posteriores al surco central registran el pico negativo clásico N20 (~19–21 ms) de máxima amplitud." },
+          { num: 6, x: 73, y: 44, kind: "pin-teal", title: "Tira Subdural Translúcida de 6 Contactos", tag: "Referencia a Fz o Mastoides · 50–100 sweeps", desc: "Debe colocarse perpendicular al eje del surco central supuesto. Si no se observa inversión de fase, rotar la tira 90° o desplazarla 1–2 cm." }
+        ]
       },
-      {
-        num: 2, x: 13, y: 34, kind: "pin-motor",
-        title: "Sonda de Mapeo Cortical Directo (Giro Precentral)",
-        tag: "Penfield (50/60 Hz) · Taniguchi (Multipulso)",
-        desc: "Permite confirmar corteza motora primaria (respuesta mMEP focal a baja intensidad, 2–10 mA) y áreas del lenguaje en paciente despierto. Siempre acompañada de ECoG para vigilar postdescargas."
+      dcs: {
+        image: "assets/special-subcortical.jpg",
+        title: "Mapeo Cortical y Subcortical — Motor (TCE) y Lenguaje",
+        plateCaption: "Lámina 5.2 — Resección tumoral con tira subdural (dcMEP/ECoG), sonda/aspirador monopolar catódico (−) midiendo proximidad al tracto corticoespinal (1 mA ≈ 1 mm), fascículos del lenguaje (AF/SLF e IFOF) y registro mMEP contralateral.",
+        pins: [
+          { num: 1, x: 11, y: 29, kind: "pin-warn", title: "Electrodo de Retorno Remoto (Ánodo + en Subcorteza)", tag: "Aguja Subdérmica en Fz / Borde Frontal Contralateral", desc: "En estimulación monopolar subcortical, la sonda es CÁTODO (−) y esta aguja remota actúa como ÁNODO (+). Colocarlo en Fz o cuero cabelludo contralateral garantiza un campo radial limpio." },
+          { num: 2, x: 41, y: 16, kind: "pin-sensory", title: "Tira Subdural Cortical (4 Contactos — dcMEP + ECoG)", tag: "Giro Precentral · Monitoreo Continuo e Isquemia", desc: "Tras localizar el giro precentral por inversión de fase, la tira queda fija para disparar dcMEP continuos (detecta isquemia de arterias perforantes) y registrar ECoG en vivo para alertar de postdescargas." },
+          { num: 3, x: 29, y: 36, kind: "pin-warn", title: "Cavidad de Resección y Margen Tumoral Profundo", tag: "Brain Shift · Aspirar Sangre/LCR antes de Mapear", desc: "El desplazamiento cerebral intraoperatorio (brain shift) limita la neuronavegación; el mapeo subcortical en tiempo real define el límite funcional verdadero. Secar sangre/LCR evita shunting." },
+          { num: 4, x: 35, y: 38, kind: "pin-motor", title: "Sonda / Aspirador Monopolar Catódico (−) y Halo Eléctrico", tag: "Taniguchi 5 pulsos · 0.5 ms · 250–500 Hz · 1 mA ≈ 1 mm", desc: "La sonda monopolar (o aspirador dinámico continuo a 1–2 Hz) genera una esfera de corriente isotrópica. Con polaridad catódica (−) despolariza nodos de Ranvier del TCE a razón aproximada de 1 mA ≈ 1 mm." },
+          { num: 5, x: 46, y: 45, kind: "pin-motor", title: "Tracto Corticoespinal (Corona Radiada → Cápsula Interna)", tag: "Somatotopía: Medial (MI) · Medio (MS) · Lateral (Cara)", desc: "Las fibras convergen en embudo hacia el brazo posterior de la cápsula interna. En cápsula interna un umbral de 2–3 mA exige detener la resección por riesgo alto de hemiplejía." },
+          { num: 6, x: 56, y: 44, kind: "pin-teal", title: "Fascículo Arqueado / SLF (Vía Dorsal del Lenguaje)", tag: "Bipolar 50/60 Hz Despierto · Fonología / Articulación", desc: "Conecta áreas temporales posteriores con corteza frontal inferior/premotora. Su estimulación bipolar (2–6 mA) en paciente despierto induce parafasias fonológicas, fallo de repetición o anartria." },
+          { num: 7, x: 56, y: 58, kind: "pin-sensory", title: "Fascículo Fronto-Occipital Inferior — IFOF (Vía Ventral)", tag: "Bipolar 50/60 Hz Despierto · Red Semántica", desc: "Recorre la cápsula externa hacia el lóbulo frontal. Su estimulación provoca parafasias semánticas durante tareas de denominación de imágenes." },
+          { num: 8, x: 70, y: 76, kind: "pin-teal", title: "Registro mMEP Miembro Superior (APB / FDI / Deltoides)", tag: "Contralateral · Agujas Subdérmicas Pares · TOF 4/4", desc: "APB y primer interóseo dorsal tienen la mayor representación motora y umbral más bajo; acompañar con músculos proximales y cara según somatotopía." },
+          { num: 9, x: 91, y: 58, kind: "pin-teal", title: "Registro mMEP Miembro Inferior (Tibial Ant. / Abductor Hallux)", tag: "Fibras Mediales del TCE · Tumores Parasagitales", desc: "Esencial en lesiones frontoparietales mediales o parasagitales. Registrar cuádriceps, tibial anterior y abductor del hallux contralateral." }
+        ]
       },
-      {
-        num: 3, x: 41, y: 59, kind: "pin-teal",
-        title: "Cóclea y Nervio Vestibulococlear (VIII Par)",
-        tag: "Ondas I (Distal) y II (Proximal) de PEATC",
-        desc: "Muy vulnerable a tracción cerebelosa, coagulación térmica o compromiso de la arteria laberíntica en cirugía de ángulo pontocerebeloso. La pérdida de Onda I sugiere daño coclear o vascular distal."
+      baep: {
+        image: "assets/special-baep.jpg",
+        title: "PEATC / BAEP — Vía Auditiva de Tronco Encefálico (Ondas I–V)",
+        plateCaption: "Lámina 5.3 — Estímulo acústico por auricular de inserción, cóclea, nervio vestibulococlear (VIII) y relevos auditivos de tronco encefálico hasta el colículo inferior con derivación A1/A2–Cz.",
+        pins: [
+          { num: 1, x: 18, y: 66, kind: "pin-warn", title: "Auricular de Inserción Acústico (Transductor)", tag: "Clicks 100 µs · 90–100 dB nHL · 11.1–33.1 Hz", desc: "Inserto de espuma en el conducto auditivo externo. Sellar con apósito impermeable para evitar entrada de antiséptico y comprobar que el tubo acústico no quede acodado." },
+          { num: 2, x: 44, y: 58, kind: "pin-teal", title: "Cóclea y Porción Distal del VIII Par — Onda I", tag: "Latencia ~1.5–1.8 ms · Ipsilateral", desc: "Generador de la Onda I (potencial de acción compuesto del nervio auditivo distal). Su pérdida súbita indica isquemia coclear (arteria laberíntica) o problema técnico del auricular." },
+          { num: 3, x: 56, y: 50, kind: "pin-teal", title: "Porción Proximal del VIII Par — Onda II", tag: "Ángulo Pontocerebeloso · Latencia ~2.7 ms", desc: "Zona altamente vulnerable a retracción cerebelosa o disección de schwannomas vestibulares y descompresión microvascular." },
+          { num: 4, x: 71, y: 63, kind: "pin-sensory", title: "Núcleo Coclear y Complejo Olivar Superior — Onda III", tag: "Puente Caudal · Latencia ~3.7–3.9 ms", desc: "Primer relevo central y decusación en el cuerpo trapezoide. El intervalo interpico I–III vigila específicamente la porción cisternal del VIII par." },
+          { num: 5, x: 80, y: 54, kind: "pin-sensory", title: "Lemnisco Lateral Ascendente — Onda IV", tag: "Puente Rostral · Latencia ~4.8–5.0 ms", desc: "Tracto auditivo ascendente hacia el mesencéfalo; frecuentemente fusionado como complejo IV–V." },
+          { num: 6, x: 78, y: 39, kind: "pin-motor", title: "Colículo Inferior (Mesencéfalo Dorsal) — Onda V", tag: "Alarma Crítica: Retraso ≥ 1.0 ms o Caída ≥ 50 %", desc: "Onda más robusta y principal marcador de vigilancia intraoperatoria (latencia basal ~5.5–6.0 ms). Retraso ≥ 0.5 ms = alerta temprana para suavizar retracción." },
+          { num: 7, x: 54, y: 12, kind: "pin-warn", title: "Electrodos de Registro Craneal (A1/A2 – Cz)", tag: "100–3000 Hz · 500–2000 promediaciones · 10–15 ms", desc: "Derivación de campo lejano entre lóbulo auricular/mastoides ipsilateral (A1/A2) y vértex (Cz), con enmascaramiento de ruido blanco contralateral a 60 dB." }
+        ]
       },
-      {
-        num: 4, x: 54, y: 58, kind: "pin-teal",
-        title: "Núcleo Coclear, Oliva Superior y Lemnisco Lateral",
-        tag: "Ondas III y IV de PEATC",
-        desc: "Relevos auditivos pontinos. La prolongación del intervalo interpico I–III señala compromiso entre el VIII par proximal y el puente inferior."
+      bcr: {
+        image: "assets/special-bcr.jpg",
+        title: "Reflejo Bulbocavernoso (BCR) — Integridad del Arco Sacro S2–S4",
+        plateCaption: "Lámina 5.4 — Circuito sacro S2–S4 del BCR: estímulo aferente pudendo (azul) → sinapsis en cono medular (núcleo de Onuf) → eferente motor pudendo (carmesí) → registro bilateral en esfínter anal externo.",
+        pins: [
+          { num: 1, x: 50, y: 21, kind: "pin-warn", title: "Cono Medular y Núcleo de Onuf (Segmentos S2–S4)", tag: "Centro Integrador Reflejo · Muy Sensible a Halogenados", desc: "Integra la aferencia sensitiva pudenda con las motoneuronas somáticas esfinterianas. Requiere TIVA estricta (Propofol + Remifentanilo) sin bloqueadores neuromusculares." },
+          { num: 2, x: 50, y: 47, kind: "pin-teal", title: "Cola de Caballo y Raíces Sacras S2–S4", tag: "Médula Anclada · Lipoma del Cono · Tumores Sacros", desc: "Las raíces sacras descienden por el conducto lumbosacro. Su tracción o lesión durante la liberación de médula anclada provoca caída o abolición inmediata del BCR." },
+          { num: 3, x: 57, y: 63, kind: "pin-sensory", title: "Rama Aferente Sensitiva del Nervio Pudendo", tag: "N. Dorsal del Pene / Clítoris → Raíz Dorsal S2–S4", desc: "Conduce el tren de estímulos multipulso desde el electrodo perineal hasta el cono medular." },
+          { num: 4, x: 43, y: 65, kind: "pin-motor", title: "Rama Eferente Motora Somática del Nervio Pudendo", tag: "Raíz Ventral S2–S4 → Piso Pélvico", desc: "Conduce la descarga refleja descendente hacia la musculatura estriada del esfínter anal externo y bulbocavernoso." },
+          { num: 5, x: 50, y: 92, kind: "pin-sensory", title: "Electrodo Estimulador Dorsal (Pene / Clítoris)", tag: "Tren 4–5 pulsos · 0.5 ms · ISI 3 ms · 20–40 mA", desc: "Electrodos superficiales/anillo en dorso del pene o clítoris/labios mayores para evocar el reflejo de forma reproducible bajo anestesia." },
+          { num: 6, x: 44, y: 84, kind: "pin-teal", title: "Esfínter Anal Externo (EAE) — Registro Bilateral", tag: "Latencia Basal 30–40 ms · Valor Predictivo Neg. >95 %", desc: "Agujas subdérmicas pares bilaterales (30–1500 Hz, ventana 100 ms). La preservación del BCR al final de la cirugía predice continencia esfinteriana intacta." }
+        ]
       },
-      {
-        num: 5, x: 59, y: 40, kind: "pin-sensory",
-        title: "Colículo Inferior (Mesencéfalo Dorsal)",
-        tag: "Onda V · Marcador Principal de Alarma PEATC",
-        desc: "Generador principal de la Onda V (latencia basal ~5.5–6.0 ms). Alerta temprana: retraso > 0.5 ms; alarma crítica: retraso ≥ 1.0 ms y/o caída de amplitud ≥ 50%."
+      lsr: {
+        image: "assets/special-lsr.jpg",
+        title: "Lateral Spread Response (LSR / AMR) — Espasmo Hemifacial",
+        plateCaption: "Lámina 5.5 — Descompresión microvascular del VII par: compresión por asa de AICA en zona REZ, transmisión efáptica cruzada, estímulo en rama cigomática y registro bicanal (orbicular ojos + mentoniano).",
+        pins: [
+          { num: 1, x: 29, y: 44, kind: "pin-motor", title: "Conflicto Neurovascular en Zona REZ (AICA – VII Par)", tag: "Descompresión Microvascular (DMV)", desc: "Compresión pulsátil de la zona de entrada de la raíz (REZ) del nervio facial por un asa arterial (AICA, PICA o vertebral), causante de desmielinización focal y espasmo hemifacial." },
+          { num: 2, x: 34, y: 46, kind: "pin-warn", title: "Transmisión Efáptica / Propagación Lateral Anormal", tag: "Efapsis en REZ + Hiperexcitabilidad Nuclear", desc: "El impulso eléctrico cruza anormalmente entre fibras de ramas distintas del VII par, originando la onda tardía propagada (LSR) a ~8–12 ms." },
+          { num: 3, x: 56, y: 57, kind: "pin-teal", title: "Salida Estilomastoidea y Ramas del Nervio Facial", tag: "Control Técnico + fEMG y PEATC Simultáneos", desc: "Tronco facial dividiéndose en ramas periféricas. Debe vigilarse en paralelo la fEMG del VII par y los PEATC (VIII par) durante toda la cirugía de fosa posterior." },
+          { num: 4, x: 65, y: 41, kind: "pin-sensory", title: "Estimulación Bipolar en Rama Cigomática", tag: "0.1–0.2 ms · 5–20 mA · 0.5–2 Hz · Sin BNM", desc: "Estímulo supramáximo en la rama cigomática/temporal (también se emplea el sentido inverso: estímulo en rama mandibular marginal → registro en orbicular de los ojos)." },
+          { num: 5, x: 82, y: 41, kind: "pin-sensory", title: "Registro Directo Control — Orbicular de los Ojos", tag: "Latencia Directa ~3–4 ms (Debe permanecer intacto)", desc: "Confirma que el estímulo eléctrico se entrega correctamente en todo momento; si desaparece la LSR pero sigue intacto este canal, la abolición es real y no un fallo de estimulación." },
+          { num: 6, x: 83, y: 81, kind: "pin-teal", title: "Registro LSR Propagada — Músculo Mentoniano", tag: "LSR ~8–12 ms → Abolición Sostenida Post-Teflón", desc: "Agujas subdérmicas pares registrando la respuesta anormal tardía. Su desaparición sostenida tras interponer teflón e irrigar con salino tibio predice resolución del espasmo." }
+        ]
       },
-      {
-        num: 6, x: 83, y: 33, kind: "pin-warn",
-        title: "Cono Medular y Cola de Caballo (S2–S4)",
-        tag: "Centro Integrador del Reflejo Bulbocavernoso",
-        desc: "Integra aferencias pudendas y motoneuronas del núcleo de Onuf. Fundamental en cirugía de médula anclada, lipomielomeningocele y tumores de cono medular."
+      late: {
+        image: "assets/special-late.jpg",
+        title: "Respuestas Tardías — Onda F y Reflejo H (Circuito Tibial – Sóleo S1)",
+        plateCaption: "Lámina 5.6 — Arco monosináptico S1 del Reflejo H (fibra aferente Ia azul → motoneurona alfa) y circuito motor antidrómico-ortodrómico de la Onda F con estimulación en fosa poplítea y registro en sóleo.",
+        pins: [
+          { num: 1, x: 31, y: 31, kind: "pin-warn", title: "Raíces Sacras S1 y Plexo Lumbosacro", tag: "Cirugía Lumbosacra · Cono Medular · SDR", desc: "Evalúa la continuidad proximal de las raíces S1 (dorsal y ventral en Reflejo H; ventral pura en Onda F), detectando compromiso radicular o shock espinal precoz." },
+          { num: 2, x: 35, y: 70, kind: "pin-sensory", title: "Estimulación Nervio Tibial en Fosa Poplítea", tag: "Submáximo 1.0 ms (Reflejo H) vs. Supramáximo 0.2 ms (Onda F)", desc: "Cátodo proximal en hueco poplíteo. Para Reflejo H: pulso largo submáximo a 0.2–0.5 Hz (al subir a supramáximo desaparece por colisión antidrómica). Para Onda F: estímulo supramáximo." },
+          { num: 3, x: 33, y: 84, kind: "pin-teal", title: "Registro EMG en Sóleo / Gastrocnemio Medial (S1)", tag: "Onda M (~5 ms) · Reflejo H (~30 ms) · Onda F (~48 ms)", desc: "Registra la onda M directa como control técnico y la respuesta tardía correspondiente. Caída >50 % en relación H/M máx. es alarma crítica de S1 o shock espinal." },
+          { num: 4, x: 54, y: 24, kind: "pin-sensory", title: "Ganglio Dorsal y Fibra Aferente Ia (Arco Reflejo H)", tag: "Umbral Más Bajo que Fibras Motoras Alfa", desc: "Fibras mielinizadas gruesas del huso muscular que ingresan por la raíz dorsal S1. Son reclutadas selectivamente a bajas intensidades con pulsos de 0.5–1.0 ms." },
+          { num: 5, x: 66, y: 34, kind: "pin-motor", title: "Sinapsis Monosináptica Ia → Motoneurona Alfa (Asta Anterior)", tag: "Centro Integrador de H y Rebote Antidrómico de F", desc: "Sitio de sinapsis del Reflejo H y de excitabilidad refleja modulada en Rizotomía Dorsal Selectiva (SDR). Sensible a anestesia profunda, halogenados y shock espinal." },
+          { num: 6, x: 56, y: 41, kind: "pin-motor", title: "Raíz Ventral y Axón Motor (Circuito Onda F)", tag: "Motor Puro · Latencia y Morfología Variables", desc: "En la Onda F el estímulo supramáximo asciende antidrómicamente hasta el soma y rebota en 1–5 % de las motoneuronas; su persistencia y latencia vigilan el segmento proximal motor." }
+        ]
       },
-      {
-        num: 7, x: 83, y: 70, kind: "pin-warn",
-        title: "Nervio Pudendo y Esfínter Anal Externo (EAE)",
-        tag: "Vía Eferente y Registro del BCR",
-        desc: "Estímulo en nervio dorsal del pene/clítoris (tren 4–5 pulsos, 20–40 mA) y registro bilateral en esfínter anal externo (latencia 30–40 ms). Su preservación predice continencia esfinteriana."
+      other: {
+        image: "assets/special-other.jpg",
+        title: "PEV (Vía Visual + ERG) y Mapeo del Piso del 4º Ventrículo",
+        plateCaption: "Lámina 5.7 — Vía visual completa con goggles LED, electrodos ERG periorbitarios y registro occipital O1/Oz/O2 (izq.), junto al mapeo monopolar de núcleos VII, IX–X y XII en la fosa romboidea (der.).",
+        pins: [
+          { num: 1, x: 38, y: 24, kind: "pin-warn", title: "Goggles LED Flash y Electrodos ERG Periorbitarios", tag: "Flash 1 Hz · ERG Obligatorio de Control Retiniano", desc: "Los goggles LED estimulan la retina a través de los párpados cerrados. El ERG confirma llegada luminosa: si caen PEV y ERG a la vez, se desplazaron los goggles (fallo técnico)." },
+          { num: 2, x: 31, y: 49, kind: "pin-sensory", title: "Nervios Ópticos, Quiasma y Tractos Ópticos", tag: "Cirugía Selar / Hipofisaria / Base de Cráneo", desc: "Zona de máximo riesgo en adenomas hipofisarios, craneofaringiomas y meningiomas del tubérculo selar. Alarma PEV: caída >50 % de amplitud N75–P100 con ERG intacto." },
+          { num: 3, x: 38, y: 65, kind: "pin-warn", title: "Radiaciones Ópticas (Asa de Meyer)", tag: "Cirugía Temporal / Parieto-Occipital", desc: "Fibras geniculocalcarinas que rodean el asta temporal y el atrio ventricular en su trayecto hacia la corteza visual." },
+          { num: 4, x: 31, y: 89, kind: "pin-teal", title: "Corteza Calcarina y Electrodos Occipitales (O1, Oz, O2)", tag: "Montaje O1/Oz/O2 – Fz · TIVA Estricta", desc: "Registra el potencial cortical N75–P100–N145 (ventana 250 ms). Los PEV son extremadamente sensibles a halogenados → requieren TIVA estable." },
+          { num: 5, x: 74, y: 52, kind: "pin-motor", title: "Colículo Facial (VII Par) y Sonda Monopolar", tag: "0.05–0.5 mA · 200 µs · 1–3 Hz", desc: "Las fibras del nervio facial rodean al núcleo del VI par en el piso pontino del 4º ventrículo. La sonda monopolar localiza el colículo desplazado por tumores del tronco antes de la incisión." },
+          { num: 6, x: 73, y: 63, kind: "pin-teal", title: "Trígonos del Hipogloso (XII) y del Vago (IX–X)", tag: "Tubo Endotraqueal EMG (X) + Agujas Lengua (XII)", desc: "Ubicados en la fosa romboidea caudal (bulbo). Identificar sus núcleos con baja corriente (<0.5 mA) evita disfagia severa, parálisis cordal y disartria postoperatoria." }
+        ]
       }
-    ],
+    },
     tests: [
       {
         id: "phase",
