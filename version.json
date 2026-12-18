@@ -1,6 +1,6 @@
 {
-  "version": "1.5.0",
-  "build": "2026-12-17-06",
+  "version": "1.5.1",
+  "build": "2026-12-17-07",
   "updatedAt": "2026-12-17",
-  "notes": "Soporte completo para teléfonos móviles (iPhone y Android): barra superior compacta sin desbordamiento, barra inferior de 1 fila, canvas y modelo 3D adaptables."
+  "notes": "Pie de página con referencias clínicas y crédito de autoría: Desarrollada por Dr. Diego Gabriel Torres Romo."
 }

@@ -1927,6 +1927,71 @@ img {
 }
 
 /* ==========================================================================
+   PIE DE PÁGINA (AUTORÍA Y REFERENCIAS)
+   ========================================================================== */
+.app-footer {
+  margin-top: auto;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  padding: 20px 32px 26px;
+}
+
+.app-footer-inner {
+  max-width: 1440px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.footer-author {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 14px;
+  font-size: 0.9rem;
+  color: var(--text-primary);
+}
+
+.footer-author strong {
+  color: var(--accent-primary);
+  font-weight: 800;
+}
+
+.footer-author span {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.footer-refs {
+  font-size: 0.77rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+[data-layout="tablet"] .app-footer {
+  padding-bottom: calc(88px + env(safe-area-inset-bottom));
+}
+
+@media (max-width: 1024px) {
+  .app-footer {
+    padding: 18px 18px calc(88px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 740px) {
+  .app-footer {
+    padding: 16px 14px calc(76px + env(safe-area-inset-bottom));
+  }
+  .footer-author {
+    font-size: 0.84rem;
+  }
+  .footer-refs {
+    font-size: 0.73rem;
+  }
+}
+
+/* ==========================================================================
    BOTÓN DE ACTUALIZACIÓN AUTOMÁTICA Y TOAST DE ESTADO
    ========================================================================== */
 .update-dot {

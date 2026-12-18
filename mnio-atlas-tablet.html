@@ -1942,6 +1942,71 @@ img {
 }
 
 /* ==========================================================================
+   PIE DE PÁGINA (AUTORÍA Y REFERENCIAS)
+   ========================================================================== */
+.app-footer {
+  margin-top: auto;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  padding: 20px 32px 26px;
+}
+
+.app-footer-inner {
+  max-width: 1440px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.footer-author {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 14px;
+  font-size: 0.9rem;
+  color: var(--text-primary);
+}
+
+.footer-author strong {
+  color: var(--accent-primary);
+  font-weight: 800;
+}
+
+.footer-author span {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.footer-refs {
+  font-size: 0.77rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+[data-layout="tablet"] .app-footer {
+  padding-bottom: calc(88px + env(safe-area-inset-bottom));
+}
+
+@media (max-width: 1024px) {
+  .app-footer {
+    padding: 18px 18px calc(88px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 740px) {
+  .app-footer {
+    padding: 16px 14px calc(76px + env(safe-area-inset-bottom));
+  }
+  .footer-author {
+    font-size: 0.84rem;
+  }
+  .footer-refs {
+    font-size: 0.73rem;
+  }
+}
+
+/* ==========================================================================
    BOTÓN DE ACTUALIZACIÓN AUTOMÁTICA Y TOAST DE ESTADO
    ========================================================================== */
 .update-dot {
@@ -2149,8 +2214,9 @@ img {
       </div>
 
       <div class="sidebar-footer">
-        <strong>Referencia Clínica MNIO</strong>
-        Consensos ACNS / ASNM / ISIN. Uso de apoyo docente y consulta rápida en quirófano.
+        <strong>Atlas Clínico MNIO</strong>
+        <div>Desarrollada por <strong>Dr. Diego Gabriel Torres Romo</strong></div>
+        <div style="margin-top:4px;font-size:0.7rem;opacity:0.85;">Referencias: ACNS · ASNM · ISIN. Apoyo docente y consulta rápida en quirófano.</div>
       </div>
     </aside>
 
@@ -2234,6 +2300,19 @@ img {
       <main id="appContent" class="content-container" tabindex="-1">
         <!-- Renderizado dinámicamente por js/app.js -->
       </main>
+
+      <footer class="app-footer" aria-label="Referencias y autoría">
+        <div class="app-footer-inner">
+          <div class="footer-author">
+            <strong>Desarrollada por Dr. Diego Gabriel Torres Romo</strong>
+            <span>Atlas Clínico de Referencia en Monitoreo Neurofisiológico Intraoperatorio (MNIO)</span>
+          </div>
+          <div class="footer-refs">
+            <strong>Referencias clínicas:</strong>
+            Consensos y guías de la <em>American Clinical Neurophysiology Society (ACNS)</em>, <em>American Society of Neurophysiological Monitoring (ASNM)</em> e <em>International Society of Intraoperative Neurophysiology (ISIN)</em> (MacDonald, Deletis, Sala, Raabe, Seidel, Romstöck, Duffau). Material de apoyo docente y consulta rápida en quirófano.
+          </div>
+        </div>
+      </footer>
 
       <!-- Barra Táctil Inferior para Tablet y Móvil -->
       <nav id="tabletDock" class="tablet-dock" aria-label="Acceso rápido táctil">
@@ -7815,9 +7894,9 @@ window.MNIOHead3D = (function () {
   /* ------------------------------------------------------------------------
      INSTALACIÓN OFFLINE (PWA + PRECARGA VERIFICADA DE CACHÉ + PORTABLE)
      ------------------------------------------------------------------------ */
-  const APP_VERSION = "1.5.0";
-  const APP_BUILD = "2026-12-17-06";
-  const OFFLINE_CACHE_NAME = "atlas-mnio-v1.5.0";
+  const APP_VERSION = "1.5.1";
+  const APP_BUILD = "2026-12-17-07";
+  const OFFLINE_CACHE_NAME = "atlas-mnio-v1.5.1";
   const OFFLINE_ASSETS = [
     "./",
     "./index.html",
