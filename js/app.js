@@ -1905,9 +1905,9 @@
   /* ------------------------------------------------------------------------
      INSTALACIÓN OFFLINE (PWA + PRECARGA VERIFICADA DE CACHÉ + PORTABLE)
      ------------------------------------------------------------------------ */
-  const APP_VERSION = "1.3.0";
-  const APP_BUILD = "2026-12-17-03";
-  const OFFLINE_CACHE_NAME = "atlas-mnio-v1.3.0";
+  const APP_VERSION = "1.3.1";
+  const APP_BUILD = "2026-12-17-04";
+  const OFFLINE_CACHE_NAME = "atlas-mnio-v1.3.1";
   const OFFLINE_ASSETS = [
     "./",
     "./index.html",

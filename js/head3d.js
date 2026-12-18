@@ -1,7 +1,11 @@
 /* ==========================================================================
    MOTOR 3D ANATÓMICO CRANEAL — Sistema Internacional 10-20 y 10-10 MNIO
    Renderizador Canvas 3D nativo (zero-dependency, 100% offline, táctil 60fps)
-   Coordenadas: +X Derecha (Pares), +Y Vértex (Cz), +Z Anterior (Nasión)
+   Coordenadas anatómicas reales:
+     +X Izquierda del paciente (Impares: Fp1, C3, T3, A1)
+     -X Derecha del paciente   (Pares:   Fp2, C4, T4, A2)
+     +Y Superior / Vértex (Cz)
+     +Z Anterior / Nariz / Nasión
    ========================================================================== */
 
 window.MNIOHead3D = (function () {
@@ -12,7 +16,7 @@ window.MNIOHead3D = (function () {
 
   // Mapeo geodésico exacto de los 33 electrodos 10-20 + 10-10 MNIO
   // thetaDeg: ángulo desde el vértex (0° = Cz, 72° = circunferencia 10%, 90° = plano Nz-Iz)
-  // phiDeg: azimut en plano horizontal (0° = +Z anterior/Nasión, +90° = +X derecha, -90° = -X izquierda, 180° = -Z posterior/Inión)
+  // phiDeg: azimut anatómico (0° = +Z anterior/Nasión, -90° = Izq. paciente/+X, +90° = Der. paciente/-X, 180° = -Z posterior/Inión)
   function sphericalToSkull(thetaDeg, phiDeg, extraScale) {
     const t = (thetaDeg * Math.PI) / 180;
     const p = (phiDeg * Math.PI) / 180;
@@ -22,7 +26,7 @@ window.MNIOHead3D = (function () {
     // Perfil craneal ligeramente más angosto en región frontal que parietal
     const zNorm = sinT * Math.cos(p);
     const xTaper = 1 - 0.08 * Math.max(0, zNorm);
-    const x = RX * xTaper * sinT * Math.sin(p) * s;
+    const x = -RX * xTaper * sinT * Math.sin(p) * s;
     const y = RY * cosT * s;
     const z = RZ * zNorm * s;
     return { x, y, z };
@@ -51,9 +55,9 @@ window.MNIOHead3D = (function () {
     O1:  sphericalToSkull(72, -162),
     O2:  sphericalToSkull(72, 162),
 
-    // Referencias auriculares (orejas 3D)
-    A1:  { x: -RX * 1.07, y: -0.26, z: -0.02 },
-    A2:  { x:  RX * 1.07, y: -0.26, z: -0.02 },
+    // Referencias auriculares (orejas 3D: +X = Izquierda A1, -X = Derecha A2)
+    A1:  { x:  RX * 1.07, y: -0.26, z: -0.02 },
+    A2:  { x: -RX * 1.07, y: -0.26, z: -0.02 },
 
     // Línea coronal central (A1–Cz–A2)
     C3:  sphericalToSkull(36, -90),
@@ -633,8 +637,8 @@ window.MNIOHead3D = (function () {
       const refPoints = [
         { lbl: "NASIÓN (Ant.)", p: { x: 0, y: -0.08, z: RZ * 1.32 }, color: "#7dd3fc" },
         { lbl: "INIÓN (Post.)", p: { x: 0, y: -0.05, z: -RZ * 1.28 }, color: "#94a3b8" },
-        { lbl: "IZQ (Impares)", p: { x: -RX * 1.38, y: 0, z: 0 }, color: "#cbd5e1" },
-        { lbl: "DER (Pares)", p: { x: RX * 1.38, y: 0, z: 0 }, color: "#cbd5e1" }
+        { lbl: "IZQ (Impares)", p: { x: RX * 1.38, y: 0, z: 0 }, color: "#cbd5e1" },
+        { lbl: "DER (Pares)", p: { x: -RX * 1.38, y: 0, z: 0 }, color: "#cbd5e1" }
       ];
       ctx.font = "700 10.5px Segoe UI, sans-serif";
       ctx.textAlign = "center";
@@ -804,11 +808,11 @@ window.MNIOHead3D = (function () {
       setAutoRotate(v) { autoRotate = Boolean(v); },
       setView(viewName) {
         autoRotate = false;
-        if (viewName === "oblique")   { targetYaw = -0.58; targetPitch = 0.56; zoom = 1.0; }
-        if (viewName === "superior")  { targetYaw = 0;     targetPitch = 1.50; zoom = 1.02; }
-        if (viewName === "left")      { targetYaw = 1.57;  targetPitch = 0.14; zoom = 1.0; }
-        if (viewName === "right")     { targetYaw = -1.57; targetPitch = 0.14; zoom = 1.0; }
-        if (viewName === "anterior")  { targetYaw = 0;     targetPitch = 0.14; zoom = 1.0; }
+        if (viewName === "oblique")   { targetYaw = -0.58;   targetPitch = 0.54; zoom = 1.0; }
+        if (viewName === "superior")  { targetYaw = Math.PI; targetPitch = 1.50; zoom = 1.02; }
+        if (viewName === "left")      { targetYaw = -1.57;   targetPitch = 0.14; zoom = 1.0; }
+        if (viewName === "right")     { targetYaw = 1.57;    targetPitch = 0.14; zoom = 1.0; }
+        if (viewName === "anterior")  { targetYaw = 0;       targetPitch = 0.14; zoom = 1.0; }
         if (viewName === "posterior") { targetYaw = Math.PI; targetPitch = 0.12; zoom = 1.0; }
       },
       destroy() {
