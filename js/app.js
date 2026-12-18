@@ -489,6 +489,24 @@
               </div>
             </button>
 
+            <button class="modality-card" data-goto="iomax">
+              <div class="modality-thumb" style="background:linear-gradient(135deg,#08111f,#0c4a6e,#0f766e);display:flex;align-items:center;justify-content:center;padding:20px;color:#e2e8f0;text-align:center;">
+                <div>
+                  <div style="font-size:1.55rem;font-weight:800;font-family:var(--font-mono);color:#7dd3fc;">CADWELL IOMAX</div>
+                  <div style="font-size:0.78rem;margin-top:6px;color:#cbd5e1;">Cascade Surgical Studio · TCS-9 · Cortex &amp; Limb</div>
+                </div>
+                <span class="modality-thumb-badge">CSS Setup</span>
+              </div>
+              <div class="modality-card-body">
+                <div class="modality-card-title">Pautas de Configuración Cadwell IOMAX</div>
+                <div class="modality-card-desc">Parámetros exactos de hardware (Cortex, TCS-9, Limb) y software Cascade Surgical Studio para las 12 pruebas neurofisiológicas.</div>
+                <div class="modality-card-footer">
+                  <span>Abrir guía Cadwell IOMAX</span>
+                  <span>→</span>
+                </div>
+              </div>
+            </button>
+
             <button class="modality-card" data-goto="procedures">
               <div class="modality-thumb" style="background:linear-gradient(135deg,#0f172a,#134e4a);display:flex;align-items:center;justify-content:center;padding:20px;color:#e2e8f0;text-align:center;">
                 <div>
@@ -1601,6 +1619,180 @@
   }
 
   /* ------------------------------------------------------------------------
+     VISTA: PAUTAS DE CONFIGURACIÓN — CADWELL CASCADE IOMAX (CSS)
+     ------------------------------------------------------------------------ */
+  function renderIOMAX(initialProtoId) {
+    SIM.stopAnimations();
+    cleanupHead3D();
+    const d = DATA.iomax;
+    let activeId = initialProtoId || "ssep";
+
+    contentEl.innerHTML = `
+      <div class="stack-lg">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Software Cascade Surgical Studio (CSS)</span>
+            <h1 class="section-title">${d.title}</h1>
+            <p class="section-subtitle">${d.subtitle}</p>
+          </div>
+          <div class="header-kpi-row">
+            <div class="kpi-pill"><div class="kpi-pill-label">Transcraneal</div><div class="kpi-pill-val">TCS-9 (≤ 1000 V)</div></div>
+            <div class="kpi-pill"><div class="kpi-pill-label">Módulos</div><div class="kpi-pill-val">Base · Cortex · Limb</div></div>
+            <div class="kpi-pill"><div class="kpi-pill-label">Impedancias</div><div class="kpi-pill-val">&lt; 5 kΩ Balanceado</div></div>
+            <div class="kpi-pill"><div class="kpi-pill-label">Pruebas</div><div class="kpi-pill-val">12 Protocolos CSS</div></div>
+          </div>
+        </div>
+
+        <!-- Arquitectura Hardware Modular IOMAX -->
+        <div class="grid-3">
+          ${d.modules.map((m) => `
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">${m.nombre}</div>
+                  <div class="card-subtitle">${m.ubicacion}</div>
+                </div>
+              </div>
+              <div class="card-body">
+                <p style="font-size:0.84rem;color:var(--text-secondary);">${m.funcion}</p>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+
+        <!-- Selector de Protocolo por Prueba en Cadwell IOMAX -->
+        <div>
+          <div style="font-size:0.78rem;font-weight:800;text-transform:uppercase;color:var(--text-muted);letter-spacing:0.06em;margin-bottom:8px;">
+            Seleccione la prueba para ver su configuración paso a paso en Cascade Surgical Studio (CSS):
+          </div>
+          <div class="subtabs-bar" id="iomaxTabs">
+            ${d.protocols.map((p) => `
+              <button class="subtab-btn ${p.id === activeId ? "active" : ""}" data-iomax-tab="${p.id}">
+                ${p.name}
+              </button>
+            `).join("")}
+          </div>
+        </div>
+
+        <div id="iomaxDetailMount"></div>
+
+        <!-- Checklist Pre-Incisión en Cascade Surgical Studio -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Lista de Verificación Pre-Incisión en Cascade Surgical Studio (CSS)</div>
+          </div>
+          <div class="card-body">
+            <div class="grid-2">
+              ${d.preFlight.map((st) => `
+                <div class="callout callout-info">
+                  <div class="callout-title">${st.paso}</div>
+                  <p style="font-size:0.83rem;color:var(--text-secondary);">${st.desc}</p>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabla Maestra Comparativa de Filtros y Base de Tiempo en CSS -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Resumen Rápido de Parámetros de Amplificador (Cadwell IOMAX / CSS)</div>
+          </div>
+          <div class="table-wrap">
+            <table class="clinical-table">
+              <thead>
+                <tr>
+                  <th>Prueba</th>
+                  <th>Hardware / Módulo</th>
+                  <th>Filtros (HPF–LPF)</th>
+                  <th>Timebase / Gain</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${d.protocols.map((p) => `
+                  <tr style="cursor:pointer;" data-iomax-row="${p.id}">
+                    <td><strong style="color:var(--accent-primary);">${p.name}</strong><div style="font-size:0.74rem;color:var(--text-muted);">${p.short}</div></td>
+                    <td style="font-size:0.8rem;">${p.hardware.split("·")[0]}</td>
+                    <td class="mono" style="font-size:0.78rem;">${p.amp[1] ? p.amp[1][1] : ""}</td>
+                    <td class="mono" style="font-size:0.78rem;">${p.amp[2] ? p.amp[2][1] : ""}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    `;
+
+    function renderProtoDetail(id) {
+      const p = d.protocols.find((x) => x.id === id) || d.protocols[0];
+      const mount = contentEl.querySelector("#iomaxDetailMount");
+      mount.innerHTML = `
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">${p.name} — <span style="color:var(--accent-primary);">${p.short}</span></div>
+              <div class="card-subtitle"><strong>Asignación de Hardware IOMAX:</strong> ${p.hardware}</div>
+            </div>
+            <span class="impact-tag impact-info">Cadwell CSS</span>
+          </div>
+          <div class="card-body stack-lg" style="gap:16px;">
+            <div class="grid-2">
+              <div>
+                <h3 style="font-size:0.84rem;font-weight:800;text-transform:uppercase;color:var(--text-muted);letter-spacing:0.05em;margin-bottom:8px;">1. Configuración de Estimulador (Stimulator Setup)</h3>
+                <div class="table-wrap">
+                  <table class="clinical-table">
+                    <tbody>
+                      ${p.stim.map((r) => `<tr><td style="width:155px;"><strong>${r[0]}</strong></td><td>${r[1]}</td></tr>`).join("")}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <div>
+                <h3 style="font-size:0.84rem;font-weight:800;text-transform:uppercase;color:var(--text-muted);letter-spacing:0.05em;margin-bottom:8px;">2. Amplificador y Adquisición (Channel / Amp Setup)</h3>
+                <div class="table-wrap">
+                  <table class="clinical-table">
+                    <tbody>
+                      ${p.amp.map((r) => `<tr><td style="width:155px;"><strong>${r[0]}</strong></td><td>${r[1]}</td></tr>`).join("")}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="callout callout-ok">
+              <div class="callout-title">Pauta Operativa y Trucos en Cascade Surgical Studio (CSS)</div>
+              <p style="font-size:0.85rem;">${p.cssTips}</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    renderProtoDetail(activeId);
+
+    function selectProto(id) {
+      activeId = id;
+      contentEl.querySelectorAll("[data-iomax-tab]").forEach((b) => {
+        b.classList.toggle("active", b.dataset.iomaxTab === id);
+      });
+      renderProtoDetail(id);
+    }
+
+    contentEl.querySelectorAll("[data-iomax-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => selectProto(btn.dataset.iomaxTab));
+    });
+
+    contentEl.querySelectorAll("[data-iomax-row]").forEach((row) => {
+      row.addEventListener("click", () => {
+        selectProto(row.dataset.iomaxRow);
+        const mount = contentEl.querySelector("#iomaxDetailMount");
+        if (mount) mount.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+  }
+
+  /* ------------------------------------------------------------------------
      VISTAS DE QUIRÓFANO: MATRIZ DE CIRUGÍAS, ANESTESIA Y MIOTOMAS
      ------------------------------------------------------------------------ */
   function renderProcedures() {
@@ -1783,8 +1975,8 @@
       btn.classList.toggle("active", btn.dataset.route === route);
     });
     if (dockMoreBtn) {
-      const mobileHiddenRoutes = ["temg", "femg", "map1020", "procedures", "anesthesia", "myotomes"];
-      const isGuide = (route === "procedures" || route === "anesthesia" || route === "myotomes");
+      const mobileHiddenRoutes = ["temg", "femg", "map1020", "iomax", "procedures", "anesthesia", "myotomes"];
+      const isGuide = (route === "iomax" || route === "procedures" || route === "anesthesia" || route === "myotomes");
       const isActiveMore = window.innerWidth <= 740 ? mobileHiddenRoutes.includes(route) : isGuide;
       dockMoreBtn.classList.toggle("active", isActiveMore);
     }
@@ -1797,6 +1989,7 @@
     else if (route === "femg") renderFEMG();
     else if (route === "special") renderSpecial(extra);
     else if (route === "map1020") renderMap1020(extra);
+    else if (route === "iomax") renderIOMAX(extra);
     else if (route === "procedures") renderProcedures();
     else if (route === "anesthesia") renderAnesthesia();
     else if (route === "myotomes") renderMyotomes();
@@ -1850,6 +2043,7 @@
     DATA.cranialNerves.forEach((c) => searchIndex.push({ cat: "Par Craneal", title: c.par, desc: `${c.musculo} · ${c.cirugia}`, route: "myotomes" }));
     DATA.map1020.electrodes.forEach((e) => searchIndex.push({ cat: "Mapa Axial 10-20", title: `Electrodo ${e.id} (${e.alt})`, desc: `${e.cortex} — ${e.use}`, route: "map1020" }));
     DATA.map1020.presets.forEach((p) => searchIndex.push({ cat: "Montaje 10-20", title: p.name, desc: p.summary, route: "map1020", extra: p.id }));
+    DATA.iomax.protocols.forEach((p) => searchIndex.push({ cat: "Cadwell IOMAX (CSS)", title: `IOMAX · ${p.name} (${p.short})`, desc: `${p.hardware} — ${p.cssTips}`, route: "iomax", extra: p.id }));
   }
   buildSearchIndex();
 
@@ -1893,9 +2087,9 @@
   /* ------------------------------------------------------------------------
      INSTALACIÓN OFFLINE (PWA + PRECARGA VERIFICADA DE CACHÉ + PORTABLE)
      ------------------------------------------------------------------------ */
-  const APP_VERSION = "1.5.1";
-  const APP_BUILD = "2026-12-17-07";
-  const OFFLINE_CACHE_NAME = "atlas-mnio-v1.5.1";
+  const APP_VERSION = "1.6.0";
+  const APP_BUILD = "2026-12-17-08";
+  const OFFLINE_CACHE_NAME = "atlas-mnio-v1.6.0";
   const OFFLINE_ASSETS = [
     "./",
     "./index.html",

@@ -1,6 +1,6 @@
 {
-  "version": "1.5.1",
-  "build": "2026-12-17-07",
+  "version": "1.6.0",
+  "build": "2026-12-17-08",
   "updatedAt": "2026-12-17",
-  "notes": "Pie de página con referencias clínicas y crédito de autoría: Desarrollada por Dr. Diego Gabriel Torres Romo."
+  "notes": "Nueva sección de Pautas de Configuración para Cadwell Cascade IOMAX (Cascade Surgical Studio, TCS-9, Cortex y Limb) en las 12 pruebas."
 }

@@ -989,6 +989,270 @@ window.MNIO_DATA = {
       { paso: "3. Electrodos PESS (CP3, CPz, CP4)", desc: "Retroceda exactamente 2 cm (o 10 %) hacia posterior desde C3, Cz y C4 para situarse sobre el giro postcentral somatosensorial (S1)." },
       { paso: "4. Electrodos PEM (M1–M4 / C1–C4)", desc: "Avance 1–2 cm hacia anterior desde C1/C2 y C3/C4 para proyectarse directamente sobre el giro precentral (corteza motora primaria) con menor umbral eléctrico." }
     ]
+  },
+
+  /* ------------------------------------------------------------------------
+     HERRAMIENTA 6: PAUTAS DE CONFIGURACIÓN — CADWELL CASCADE IOMAX (CSS)
+     ------------------------------------------------------------------------ */
+  iomax: {
+    title: "Pautas de Configuración — Cadwell Cascade® IOMAX®",
+    subtitle: "Guía práctica paso a paso para parametrización de hardware modular (Base, Cortical + TCS-9, Limb Modules) y ventanas de adquisición en software Cascade Surgical Studio (CSS).",
+    modules: [
+      {
+        nombre: "IOMAX Base Module",
+        ubicacion: "Carro / Estación de trabajo (cable único SafeT®)",
+        funcion: "Alimenta los módulos en cadena, gestiona la comunicación con Cascade Surgical Studio (CSS), detección de cauterio/ESU y puertos Trigger In/Out."
+      },
+      {
+        nombre: "Cortical Module ('Cortex' + TCS-9)",
+        ubicacion: "Cabecera del paciente (cerca del cráneo)",
+        funcion: "16 canales de registro cortical/subcortical/pares craneales, estimulador transcraneal TCS-9 (9 pines con conmutación dinámica de montajes en CSS hasta 1000 V), Low-Current Stimulator y salidas Auditiva (BAEP) / Visual LED (VEP)."
+      },
+      {
+        nombre: "Limb Modules ('Limb' × 1 a 4)",
+        ubicacion: "Junto a miembros superiores e inferiores",
+        funcion: "8 canales de registro EMG/periférico por módulo + salidas E-Stim de corriente constante (PESS mediano/tibial, TOF, Onda F / Reflejo H y tEMG) + SpO₂/FC opcional."
+      }
+    ],
+    preFlight: [
+      { paso: "1. Plantilla en CSS", desc: "Abrir Cascade Surgical Studio → seleccionar protocolo base (Spine, Craniotomy, CPA, Tethered Cord) y verificar asignación lógica de cada módulo Cortex/Limb en Hardware Setup." },
+      { paso: "2. Tierra Única y Trenzado", desc: "Colocar una sola tierra (Ground) de baja impedancia (hombro/esternón) y trenzar cables de registro para maximizar rechazo en modo común (CMRR) y evitar ruido de 50/60 Hz." },
+      { paso: "3. Impedance Check", desc: "Ejecutar Impedance Check en CSS: objetivo < 5 kΩ y balanceado entre pares de registro; < 1–2 kΩ en electrodos de estimulación TCS-9 y E-Stim." },
+      { paso: "4. Control TOF (Limb E-Stim)", desc: "Antes de adquirir PEM, tEMG o fEMG, disparar Train-of-Four (TOF) en nervio cubital/tibial o facial y confirmar 4/4 respuestas (relación T4/T1 > 90 %)." },
+      { paso: "5. ESU / Artifact Reject", desc: "Activar detección automática de electrocauterio (ESU Pause / Audio Mute) y ajustar Artifact Rejection por modalidad (evitar rechazos excesivamente bajos que congelen promedios)." },
+      { paso: "6. Basales y Tendencias", desc: "Adquirir y fijar (Lock Baseline) tras el posicionamiento final del paciente; habilitar ventanas Stack/Waterfall y gráficas Trend de amplitud (%) y latencia (ms) con alertas 50/10." }
+    ],
+    protocols: [
+      {
+        id: "ssep",
+        name: "PESS (SSEP)",
+        short: "Mediano / Cubital y Tibial Post.",
+        hardware: "Estímulo: Limb Module (E-Stim 1–4, corriente constante) · Registro: Cortical Module (CP3, CP4, CPz, Fz, Fpz, C5S) + Limb Module (Punto de Erb / Fosa Poplítea).",
+        stim: [
+          ["Modo / Polaridad", "Corriente Constante (CC) · Pulso cuadrado monofásico · Cátodo proximal (−)"],
+          ["Duración de pulso", "200 – 300 µs (hasta 500 µs en neuropatía diabética o edema)"],
+          ["Intensidad", "MS: 20 – 35 mA (supramáxima) · MI: 30 – 50 mA (verificar flujo real en CSS)"],
+          ["Frecuencia (Rate)", "2.1 – 4.7 Hz (típico 2.79 o 3.17 Hz — nunca divisor exacto de 50/60 Hz); usar interleaving MS/MI"]
+        ],
+        amp: [
+          ["Montajes CSS", "MS: CPc–Fz, CPc–CPi, C5S–Fz, EPi–EPc · MI: CPz–Fz, CPi–CPc, Fpz–C5S, PF"],
+          ["Filtros (HPF – LPF)", "Cortical: 30 – 500 Hz · Subcortical/Periférico: 30 – 1500 Hz · Notch: OFF (solo ON si persiste 60 Hz)"],
+          ["Timebase / Gain", "MS: 5 ms/div (50 ms) · MI: 10 ms/div (100 ms) · Ganancia: 0.5 – 2 µV/div"],
+          ["Sweeps / Artifact Rej.", "100 – 300 promedios (MS) / 200 – 500 (MI) · Artifact Reject: 25 – 50 µV"]
+        ],
+        cssTips: "Activar 'Auto-Repeat' alternando extremidades (interleaving) para no solapar artefactos. Fijar cursores automáticos en N20/P25 y P37/N45 y habilitar la pestaña Trend (alerta automática en −50 % amplitud / +10 % latencia). Usar 'Lock Baseline' solo tras el posicionamiento definitivo."
+      },
+      {
+        id: "mep",
+        name: "PEM (tcMEP)",
+        short: "TCS-9 Transcraneal Multipulso",
+        hardware: "Estímulo: Cortical Module — Estimulador TCS-9 (electrodos corkscrew en M1/M2, M3/M4, C1/C2, C3/C4, Cz/Fz) · Registro: Limb Modules (canales EMG musculares bilaterales).",
+        stim: [
+          ["Modo TCS-9", "Voltaje Constante (CV) · Conmutación dinámica por software entre pares (ej. M3–M4 ↔ M1–M2 ↔ Cz–Fz) sin desconectar cables"],
+          ["Tren de pulsos", "5 – 7 pulsos (rango 3 – 9 pulsos en TCS-9) · Duración de pulso: 50 – 75 µs (hasta 500 µs en modo CC)"],
+          ["Intervalo (ISI)", "2.0 – 4.0 ms (250 – 500 Hz; iniciar en 2.5–3.0 ms y ajustar si hay poca facilitación)"],
+          ["Intensidad", "100 – 600 V (máx. equipo 1000 V; usar mínimo supramáximo + 10–20 %; activar botón Arm/Safety antes de disparar)"]
+        ],
+        amp: [
+          ["Canales EMG CSS", "MS: Deltoides, Bíceps, Ext. dedos, APB/FDI · MI: Cuádriceps, TA, Gastrocnemio, Abductor Hallux"],
+          ["Filtros (HPF – LPF)", "30 – 1500 Hz (o 30 – 3000 Hz) · Notch: OFF"],
+          ["Timebase / Gain", "10 ms/div (ventana 100 ms) · Ganancia: 50 – 500 µV/div (ajustar por músculo)"],
+          ["Promediación / Rej.", "1 barrido (Single Sweep — NO promediar) · Artifact Reject: OFF (para no bloquear el CMAP)"]
+        ],
+        cssTips: "Programar en CSS montajes TCS-9 por hemisferio (Ánodo Izq → registra Der; Ánodo Der → registra Izq) y habilitar 'Double Train' (doble tren con ISI corto) solo si los basales son débiles bajo TIVA. Confirmar protector bucal bilateral y TOF 4/4 antes de presionar 'Stimulate'."
+      },
+      {
+        id: "dwave",
+        name: "Onda D Epidural",
+        short: "TCS-9 Pulso Único + Catéter",
+        hardware: "Estímulo: Cortical Module TCS-9 (C1–C2 / C3–C4) · Registro: Canal dedicado en Cortical o Limb Module conectado a catéter epidural bipolar (2–3 contactos caudal y opcional rostral).",
+        stim: [
+          ["Modo / Tren", "TCS-9 en PULSO ÚNICO (1 pulso — NO tren multipulso) para evitar contracción muscular"],
+          ["Duración de pulso", "50 – 500 µs (típico 500 µs a voltaje/corriente constante)"],
+          ["Frecuencia (Rate)", "0.5 – 2.0 Hz (disparo continuo suave durante resección intramedular)"],
+          ["Intensidad", "100 – 350 V (supramáxima para Onda D estable; suele ser menor que el umbral mMEP)"]
+        ],
+        amp: [
+          ["Montaje CSS", "Contacto epidural caudal (activo) vs. contacto adyacente (referencia) — bipolar estrecho para reducir artefacto"],
+          ["Filtros (HPF – LPF)", "100 – 3000 Hz (o 30 – 3000 Hz) · Notch: OFF"],
+          ["Timebase / Gain", "2 ms/div (ventana rápida 20 ms) · Ganancia: 2 – 10 µV/div"],
+          ["Sweeps / Rej.", "5 – 20 promedios rápidos · Artifact Reject: 50 – 100 µV (evitar saturación por artefacto de estímulo)"]
+        ],
+        cssTips: "La Onda D es insensible a BNM y anestésicos: configurarla en ventana independiente con cursor pico-a-pico en ~3–6 ms (según nivel cervical/torácico) y línea de alarma en −50 % de amplitud respecto al basal."
+      },
+      {
+        id: "temg",
+        name: "tEMG (Pedicular / XLIF)",
+        short: "Sonda Monopolar / Bipolar",
+        hardware: "Estímulo: Low-Current Stimulator (Cortex) o salida E-Stim dedicada (Limb) con sonda estéril monopolar (cátodo −) + aguja retorno anódica (+) en músculo paravertebral/borde · Registro: Limb Modules.",
+        stim: [
+          ["Modo / Polaridad", "Corriente Constante (CC) · Monopolar CATÓDICA (−) en sonda/tornillo · Ánodo (+) remoto"],
+          ["Duración de pulso", "100 – 200 µs (0.1 – 0.2 ms)"],
+          ["Frecuencia (Rate)", "1.0 – 3.0 Hz (típico 2.1 o 3.0 Hz para barrido ágil)"],
+          ["Rango de Intensidad", "Tornillos: rampa 0 → 20 mA (hasta 30 mA) · Raíces/Pares craneales: 0.05 – 2.0 mA"]
+        ],
+        amp: [
+          ["Canales EMG CSS", "Miotomas según nivel (L2–S1 en lumbar, rectos/intercostales en torácico, VII/IX–XII en cráneo)"],
+          ["Filtros (HPF – LPF)", "10 – 30 Hz a 3000 Hz (o 10 – 5000 Hz) · Notch: OFF"],
+          ["Timebase / Gain", "5 ms/div (50 ms; 2 ms/div en nervio facial) · Ganancia: 50 – 200 µV/div"],
+          ["Verificación Corriente", "Activar indicador 'Delivered Current (mA)' en CSS para confirmar que no hay circuito abierto ni shunting"]
+        ],
+        cssTips: "En CSS usar la ventana 'Triggered EMG / Pedicle Screw' que grafica automáticamente el umbral mínimo (mA) por nivel/lado (L4-L, L4-R, L5-L...) con semáforo configurable (>10 mA verde, 6–10 mA amarillo, <6 mA rojo) y lo guarda directo en el reporte quirúrgico."
+      },
+      {
+        id: "femg",
+        name: "fEMG (EMG Libre)",
+        short: "Vigilancia Continua + Audio",
+        hardware: "Sin estimulador · Registro continuo simultáneo en Cortical Module (pares craneales III–XII) y Limb Modules (miotomas espinales C5–S4).",
+        stim: [
+          ["Estimulación", "Ninguna (registro espontáneo continuo en tiempo real)"],
+          ["Control Previo", "Verificar TOF 4/4 antes de iniciar vigilancia (cualquier BNM silencia falsamente la fEMG)"],
+          ["ESU / Cauterio", "Activar 'ESU Audio Mute' en CSS para silenciar automáticamente el altavoz durante uso de bisturí eléctrico"],
+          ["Impedancias", "Mantener < 5 kΩ y cables trenzados para distinguir descargas neurotónicas de ruido de 50/60 Hz"]
+        ],
+        amp: [
+          ["Canales EMG CSS", "Hasta 8–16 canales continuos visibles en pantalla dividida (ej. 4 ramas VII par o 6–8 miotomas)"],
+          ["Filtros (HPF – LPF)", "10 – 30 Hz a 3000 Hz (en ruido de línea leve, HPF 30 Hz limpia deriva basal)"],
+          ["Timebase / Gain", "100 – 200 ms/div (ventana 1 – 2 s continua) · Sensibilidad: 50 – 100 µV/div (200 µV si mucha actividad)"],
+          ["Audio / Marcadores", "Audio asignado a canales críticos (especialmente VII par y raíces en descompresión) + botón rápido 'Event Marker'"]
+        ],
+        cssTips: "Activar el registro continuo (Continuous Save / Snapshot) para documentar brotes fásicos, descargas tónicas sostenidas y contabilizar el tiempo acumulado de Trenes A de Romstöck en cirugía de ángulo pontocerebeloso."
+      },
+      {
+        id: "tof",
+        name: "TOF (Tren de Cuatro)",
+        short: "Control Relajación Muscular",
+        hardware: "Estímulo: Limb Module (E-Stim en nervio cubital muñeca, tibial posterior tobillo o rama facial) · Registro: 1 canal EMG en ADM/APB, AH o músculo facial.",
+        stim: [
+          ["Modo / Tren", "Corriente Constante (CC) · Tren exacto de 4 pulsos"],
+          ["Duración de pulso", "200 µs (0.2 ms)"],
+          ["Frecuencia interna", "2.0 Hz (intervalo exacto de 500 ms entre cada pulso del tren)"],
+          ["Intensidad", "Supramáxima (30 – 50 mA en extremidad; 15 – 25 mA en cara); repetir cada 15–30 min o tras cambio anestésico"]
+        ],
+        amp: [
+          ["Registro CSS", "Canal único EMG (ADM para cubital / AH para tibial) en pestaña TOF dedicada"],
+          ["Filtros (HPF – LPF)", "10 – 30 Hz a 3000 Hz"],
+          ["Timebase / Gain", "200 – 250 ms/div (ventana 2.0 – 2.5 s para ver los 4 CMAP completos) · Gain: 1 – 5 mV/div"],
+          ["Cálculo Automático", "CSS calcula automáticamente conteo (0/4 a 4/4) y relación T4/T1 (%)"]
+        ],
+        cssTips: "Realizar siempre el TOF en el lado NO parético del paciente y documentarlo en el Event Log de CSS antes de iniciar pruebas de tornillos (tEMG) o declarar pérdida de PEM."
+      },
+      {
+        id: "phase",
+        name: "Inversión de Fase",
+        short: "Tira Subdural N20 / P20",
+        hardware: "Estímulo: Limb Module E-Stim (nervio mediano contralateral) · Registro: Cortical Module (contactos 1–6 u 8 de tira subdural referenciados a Fz o mastoides contralateral).",
+        stim: [
+          ["Modo / Polaridad", "Corriente Constante (CC) · Nervio mediano contralateral a la craneotomía · Cátodo proximal (−)"],
+          ["Duración de pulso", "200 – 300 µs"],
+          ["Intensidad", "20 – 35 mA (supramáxima estable)"],
+          ["Frecuencia (Rate)", "3.1 – 4.7 Hz (alta velocidad de adquisición para respuesta en 15–25 segundos)"]
+        ],
+        amp: [
+          ["Montaje CSS", "Referencial: C1–Ref, C2–Ref, C3–Ref, C4–Ref, C5–Ref, C6–Ref (Ref en Fz o A contralateral)"],
+          ["Filtros (HPF – LPF)", "30 – 500 Hz (o 30 – 1500 Hz) · Notch: OFF"],
+          ["Timebase / Gain", "5 ms/div (ventana 50 ms) · Ganancia: 20 – 50 µV/div (señal cortical directa es 10–30× mayor que en scalp)"],
+          ["Sweeps / Rej.", "50 – 100 promedios · Artifact Reject: 100 – 200 µV"]
+        ],
+        cssTips: "Al ser registro cortical directo, la amplitud es muy alta (20–100 µV): si la ventana se satura, subir la escala de ganancia a 50 µV/div y subir Artifact Reject. Colocar cursor vertical en ~20 ms para señalar de inmediato entre qué contactos ocurre el cruce P20 ↔ N20."
+      },
+      {
+        id: "dcs",
+        name: "Mapeo Cortical / Subcortical",
+        short: "Taniguchi · Penfield · ECoG",
+        hardware: "Estímulo: Cortical Module Low-Current Stimulator (sonda monopolar/aspirador dinámico o bipolar Penfield) + retorno anódico remoto en Fz · Registro: Limb Modules (mMEP 8–12 músculos) + Cortical Module (tira subdural para dcMEP y ECoG).",
+        stim: [
+          ["Taniguchi Subcortical", "Monopolar CÁTODO (−) en sonda/aspirador · Retorno ÁNODO (+) en Fz · Tren 5 pulsos, 500 µs (0.5 ms), ISI 2–4 ms (250–500 Hz), 1–2 Hz, 1–20 mA (1 mA ≈ 1 mm)"],
+          ["Taniguchi Cortical / dcMEP", "Monopolar ÁNODO (+) en sonda o contacto de tira subdural · Retorno CÁTODO (−) en Fz · Tren 5 pulsos, 500 µs, ISI 3–4 ms, 2–20 mA"],
+          ["Penfield (Lenguaje/Despierto)", "Sonda Bipolar (5 mm) · Pulsos bifásicos 1 ms a 50–60 Hz · Tren 2–4 s · 1–6 mA en despierto (máx. 10–15 mA dormido)"],
+          ["Seguridad ECoG", "Vigilar ECoG en pantalla contigua tras cada disparo; tener solución salina a 4 °C lista ante postdescargas"]
+        ],
+        amp: [
+          ["mMEP (Limb)", "8–12 músculos contralaterales (cara, MS, MI) · 30–3000 Hz · 10 ms/div (100 ms) · 50–200 µV/div · Single Sweep"],
+          ["ECoG (Cortical)", "4–8 canales bipolares adyacentes de tira subdural (1–2, 2–3, 3–4...) · Filtros: 1 – 70 Hz · 1 s/div · 200–500 µV/div"],
+          ["Notch / Artifact", "Notch 50/60 Hz solo si es necesario en ECoG; Artifact Reject OFF en mMEP"],
+          ["dcMEP Continuo", "Configurar protocolo separado en CSS para alternar disparo automático de tira subdural cada 15–30 s durante la resección"]
+        ],
+        cssTips: "Crear en CSS dos botones de estímulo preconfigurados y etiquetados con color distinto: 'CORTICAL (+ Anodic)' y 'SUBCORTICAL (− Cathodic)' para evitar jamás el error de olvidar invertir la polaridad al profundizar en sustancia blanca."
+      },
+      {
+        id: "baep",
+        name: "PEATC / BAEP",
+        short: "Módulo Auditivo Cortex",
+        hardware: "Estímulo: Salida Auditiva del Cortical Module con transductores de inserción de espuma · Registro: Cortical Module (A1–Cz, A2–Cz y A1–A2 opcional).",
+        stim: [
+          ["Tipo de estímulo", "Clicks de 100 µs · Polaridad: Rarefacción o Alternante (alternante cancela artefacto y microfónica coclear)"],
+          ["Intensidad / Masking", "90 – 100 dB nHL (o ~120 dB peSPL) en oído evaluado · Ruido blanco contralateral de enmascaramiento 60 dB"],
+          ["Frecuencia (Rate)", "11.1 – 33.1 Hz (típico 11.1 o 19.3 Hz; si señal es buena, 21.1–27.7 Hz acelera actualización)"],
+          ["Retardo Acústico", "Compensar ~0.8–0.9 ms del tubo plástico en el protocolo CSS (o medir latencia relativa al basal del paciente)"]
+        ],
+        amp: [
+          ["Montajes CSS", "Ipsilateral: Ai–Cz (principal para Ondas I–V) · Contralateral: Ac–Cz (separa complejo IV–V)"],
+          ["Filtros (HPF – LPF)", "100 – 3000 Hz (o 150 – 3000 Hz si hay ruido de baja frecuencia) · Notch: OFF"],
+          ["Timebase / Gain", "1 – 1.5 ms/div (ventana 10 – 15 ms) · Ganancia: 0.1 – 0.5 µV/div"],
+          ["Sweeps / Rej.", "500 – 2000 promedios (1000 estándar) · Artifact Reject: 10 – 25 µV"]
+        ],
+        cssTips: "Usar 'Waterfall / Stack' con superposición directa de la línea basal y colocar cursores en Ondas I, III y V. Configurar alerta visual en Trend de Onda V a +0.5 ms (amarillo) y +1.0 ms o −50 % amplitud (rojo)."
+      },
+      {
+        id: "bcr",
+        name: "Reflejo Bulbocavernoso",
+        short: "Arco Sacro S2–S4 (BCR)",
+        hardware: "Estímulo: Limb Module E-Stim (electrodos anillo/superficie en dorso de pene o clítoris) · Registro: Limb Module (agujas subdérmicas pares bilaterales en Esfínter Anal Externo).",
+        stim: [
+          ["Modo / Tren", "Corriente Constante (CC) · Tren multipulso de 4 – 5 pulsos (supera inhibición anestésica)"],
+          ["Duración / ISI", "Pulso: 500 µs (0.5 ms) · Intervalo interpulso (ISI): 3.0 ms"],
+          ["Frecuencia de tren", "0.5 – 2.3 Hz (evitar tasas altas que habitúen el reflejo)"],
+          ["Intensidad", "20 – 40 mA (supramáxima estable; confirmar ausencia de halogenados y TOF 4/4)"]
+        ],
+        amp: [
+          ["Montaje CSS", "2 canales: EAE Izquierdo y EAE Derecho (electrodos pares intramusculares/subdérmicos)"],
+          ["Filtros (HPF – LPF)", "30 – 1500 Hz (o 30 – 3000 Hz) · Notch: OFF"],
+          ["Timebase / Gain", "10 ms/div (ventana 100 ms) · Ganancia: 20 – 100 µV/div"],
+          ["Promedios / Rej.", "1 a 5 barridos (puede verse en single sweep o en promedio corto de 3–5 trazos para estabilizar morfología)"]
+        ],
+        cssTips: "Si la señal basal es tenue, confirmar TIVA estricta (0 MAC halogenado) y probar doble tren de 4+4 pulsos o aumentar duración de pulso a 0.5 ms. Fijar basal bilateral antes de abrir la duramadre en médula anclada."
+      },
+      {
+        id: "lsr_late",
+        name: "LSR y Respuestas Tardías",
+        short: "LSR · Onda F · Reflejo H",
+        hardware: "LSR: Low-Current Stim (Cortex) en rama cigomática/mandibular + registro Cortical Module (Orbicular Ojos + Mentoniano). Onda F / Reflejo H: Limb Module E-Stim (fosa poplítea / muñeca) + registro Limb Module (Sóleo / AH / APB).",
+        stim: [
+          ["LSR (Espasmo VII)", "CC · Pulso 100 – 200 µs · 0.5 – 2.0 Hz · 5 – 20 mA (supramáximo sobre rama cigomática o mandibular)"],
+          ["Reflejo H (Sóleo S1)", "CC · Pulso LARGO 500 – 1000 µs (1.0 ms) · Tasa LENTA 0.2 – 0.5 Hz · Submáximo (rampa 2 → 25 mA buscando H máx. antes de colisión)"],
+          ["Onda F (Motor puro)", "CC · Pulso 200 µs · 0.5 – 1.0 Hz · SUPRAMÁXIMO (+25–30 % sobre M máx.), cátodo proximal"],
+          ["Requisito común", "Sin relajación neuromuscular (TOF 4/4); TIVA ligera/estable para Onda F y Reflejo H"]
+        ],
+        amp: [
+          ["LSR en CSS", "2 canales simultáneos (Directo Orbicular ~3.5 ms + LSR Mentoniano ~10 ms) · 30–3000 Hz · 5 ms/div (50 ms) · 50–200 µV/div"],
+          ["Reflejo H en CSS", "Sóleo/Gastrocnemio · 20–3000 Hz · 5–10 ms/div (50–100 ms) · Gain 500 µV–2 mV/div · Single Sweep o 3–5 promedios"],
+          ["Onda F en CSS", "Ventana Raster/Cascade de 10–20 barridos · 20–3000 Hz · 5 ms/div (MS) / 10 ms/div (MI) · Gain 200–500 µV/div"],
+          ["Artifact Reject", "OFF en single sweep; en LSR confirmar siempre respuesta directa intacta en CH1"]
+        ],
+        cssTips: "En LSR usar la vista 'Waterfall / Cascade' para documentar el instante exacto de desaparición al colocar el teflón y confirmar tras irrigación tibia. En Onda F usar vista 'Raster' de 10–20 barridos para leer persistencia (%) y latencia mínima."
+      },
+      {
+        id: "other",
+        name: "PEV, 4º Ventrículo y EEG",
+        short: "Visual LED · Tronco · Carótida",
+        hardware: "PEV: Salida Visual LED del Cortical Module + registro O1/Oz/O2 y ERG en Cortical Module. 4º Ventrículo: Low-Current Stim (monopolar) + Cortical/Limb EMG (VII, tubo X, XII). EEG: 8–16 canales en Cortical Module.",
+        stim: [
+          ["PEV (Goggles LED)", "Flash LED rojo bilateral/alternante · Duración 10–20 ms · Tasa 1.0 – 1.5 Hz (nunca >2 Hz)"],
+          ["4º Ventrículo", "Sonda monopolar CATÓDICA (−) · Pulso 200 µs · 1 – 3 Hz · 0.05 – 0.5 mA (iniciar 0.1–0.2 mA, máx. 1–2 mA)"],
+          ["EEG Carotídeo", "Sin estímulo · Registro continuo simétrico bilateral 10-20 (Fp1–C3–O1, Fp1–T3–O1 y homólogos derechos)"],
+          ["Anestesia PEV/EEG", "PEV exige TIVA estricta (0 MAC halogenado); EEG exige plano estable sin bolos durante pinzamiento"]
+        ],
+        amp: [
+          ["PEV + ERG en CSS", "O1/Oz/O2–Fz + ERG periorbitario · 1 – 100 Hz (o 2–100 Hz) · 25 ms/div (250 ms) · 50–100 promedios · 2–5 µV/div"],
+          ["4º Ventrículo en CSS", "VII (cara), IX–X (tubo endotraqueal EMG), XII (lengua) · 30–3000 Hz · 5 ms/div (50 ms) · 50–200 µV/div"],
+          ["EEG en CSS", "1 – 70 Hz (LFF 1 Hz, HFF 70 Hz) · 30 mm/s (10 s/pantalla) · 7 µV/mm (50–70 µV/div) + DSA/CSA (espectrograma)"],
+          ["Notch / Control", "Activar DSA/Spectral Edge Frequency (SEF95) en CSS para detectar asimetría carotídea de un vistazo"]
+        ],
+        cssTips: "En PEV configurar SIEMPRE el canal ERG justo debajo de Oz–Fz: si ambos desaparecen, revisar los goggles. En EEG carotídeo abrir la ventana CSA/DSA bilateral (Compressed Spectral Array) para detectar caída de frecuencias alfa/beta en segundos."
+      }
+    ]
   }
 };
+
 
