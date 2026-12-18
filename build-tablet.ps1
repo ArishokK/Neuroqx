@@ -5,6 +5,7 @@ $html = Get-Content (Join-Path $root "index.html") -Raw -Encoding UTF8
 $css  = Get-Content (Join-Path $root "css\styles.css") -Raw -Encoding UTF8
 $data = Get-Content (Join-Path $root "js\data-clinical.js") -Raw -Encoding UTF8
 $sim  = Get-Content (Join-Path $root "js\simulators.js") -Raw -Encoding UTF8
+$h3d  = Get-Content (Join-Path $root "js\head3d.js") -Raw -Encoding UTF8
 $app  = Get-Content (Join-Path $root "js\app.js") -Raw -Encoding UTF8
 
 # Incrustar todas las laminas anatomicas JPG como Data URI Base64
@@ -36,6 +37,7 @@ $bundle = $bundle.Replace('href="assets/app-icon.svg"', "href=`"$svgUri`"")
 $bundle = $bundle.Replace('<link rel="stylesheet" href="css/styles.css" />', "<style>`n$css`n</style>")
 $bundle = $bundle.Replace('<script src="js/data-clinical.js"></script>', "<script>`n$data`n</script>")
 $bundle = $bundle.Replace('<script src="js/simulators.js"></script>', "<script>`n$sim`n</script>")
+$bundle = $bundle.Replace('<script src="js/head3d.js"></script>', "<script>`n$h3d`n</script>")
 $bundle = $bundle.Replace('<script src="js/app.js"></script>', "<script>`n$appPortable`n</script>")
 
 $outPath = Join-Path $root "mnio-atlas-tablet.html"

@@ -35,6 +35,14 @@
 
   let currentRoute = "home";
   let alertChecked = new Set();
+  let activeHead3D = null;
+
+  function cleanupHead3D() {
+    if (activeHead3D) {
+      activeHead3D.destroy();
+      activeHead3D = null;
+    }
+  }
 
   /* ------------------------------------------------------------------------
      UTILIDADES DE MODAL Y LIGHTBOX ANATÓMICO
@@ -467,10 +475,10 @@
                 <span class="modality-thumb-badge">10-20 Axial</span>
               </div>
               <div class="modality-card-body">
-                <div class="modality-card-title">Mapa Axial Sistema 10-20 y Montajes MNIO</div>
-                <div class="modality-card-desc">Vista superior craneal realista con proyección del surco central y selector interactivo de montajes PESS, PEM, PEATC, PEV y EEG.</div>
+                <div class="modality-card-title">Mapa 10-20 Interactivo (Modelo 3D y Axial 2D)</div>
+                <div class="modality-card-desc">Modelo craneal 3D giratorio 360° con corteza transparente y lámina axial 2D realista, con 33 electrodos y 7 montajes MNIO.</div>
                 <div class="modality-card-footer">
-                  <span>Abrir mapa axial 10-20</span>
+                  <span>Abrir mapa 10-20 en 3D</span>
                   <span>→</span>
                 </div>
               </div>
@@ -1214,15 +1222,19 @@
   }
 
   /* ------------------------------------------------------------------------
-     VISTA: MAPA AXIAL DEL SISTEMA INTERNACIONAL 10-20 Y MONTAJES MNIO
+     VISTA: MAPA DEL SISTEMA INTERNACIONAL 10-20 (MODELO 3D 360° + AXIAL 2D)
      ------------------------------------------------------------------------ */
   function renderMap1020(initialPreset) {
     SIM.stopAnimations();
+    cleanupHead3D();
     const cfg = DATA.map1020;
     let activePresetId = initialPreset || "all";
     let selectedElecId = activePresetId === "mep" ? "M1" : activePresetId === "ssep_mi" ? "CPz" : activePresetId === "ssep_ms" ? "CP3" : "Cz";
+    let viewMode = "3d"; // "3d" | "2d"
     let showGuides = true;
     let showMNIO = true;
+    let showCortex3D = true;
+    let autoRotate3D = false;
 
     const elecById = {};
     cfg.electrodes.forEach((e) => { elecById[e.id] = e; });
@@ -1231,14 +1243,14 @@
       <div class="stack-lg">
         <div class="section-header">
           <div>
-            <span class="section-kicker">Sistema Internacional 10-20 · Vista Axial Superior</span>
+            <span class="section-kicker">Sistema Internacional 10-20 · Modelo 3D 360° y Vista Axial 2D</span>
             <h1 class="section-title">${cfg.title}</h1>
             <p class="section-subtitle">${cfg.subtitle}</p>
           </div>
           <div class="header-kpi-row">
             <div class="kpi-pill"><div class="kpi-pill-label">Estándar 10-20</div><div class="kpi-pill-val">21 Electrodos</div></div>
             <div class="kpi-pill"><div class="kpi-pill-label">Modificados MNIO</div><div class="kpi-pill-val">CP3/CPz/CP4 · M1–M4</div></div>
-            <div class="kpi-pill"><div class="kpi-pill-label">Orientación</div><div class="kpi-pill-val">Nariz ↑ · Izq ◀ · Der ▶</div></div>
+            <div class="kpi-pill"><div class="kpi-pill-label">Visualización</div><div class="kpi-pill-val">3D 360° + Axial 2D</div></div>
           </div>
         </div>
 
@@ -1252,24 +1264,52 @@
         </div>
 
         <div class="axial-grid">
-          <!-- Panel Izquierdo: Lámina Axial + SVG Interactivo -->
+          <!-- Panel Izquierdo: Conmutador Modelo 3D 360° / Lámina Axial 2D -->
           <div class="card">
             <div class="card-header">
               <div>
-                <div class="card-title">Proyección Craneal Axial (Vista Superior)</div>
-                <div class="card-subtitle">Haga clic sobre cualquier electrodo para ver su referencia de medición y corteza subyacente</div>
+                <div class="card-title" id="mapViewTitle">Modelo Craneal 3D Interactivo (360°)</div>
+                <div class="card-subtitle" id="mapViewSubtitle">Arrastra para rotar el cráneo en 3D y toca cualquier electrodo para ver su anatomía</div>
               </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button class="btn" id="btnToggleGuides">Ocultar líneas 10-20</button>
-                <button class="btn" id="btnToggleMNIO">Ocultar 10-10 MNIO</button>
+              <div class="pill-group">
+                <button class="pill-btn active" data-map-mode="3d">Modelo 3D (360°)</button>
+                <button class="pill-btn" data-map-mode="2d">Lámina Axial 2D</button>
               </div>
             </div>
-            <div class="card-body" style="background:#ffffff;border-bottom:1px solid var(--border-subtle);padding:12px;">
+
+            <!-- Barra de Vistas y Opciones 3D / 2D -->
+            <div class="head3d-views-bar" id="head3dToolbar">
+              <div class="pill-group">
+                <button class="pill-btn active" data-cam="oblique">Oblicua 3/4</button>
+                <button class="pill-btn" data-cam="superior">Superior</button>
+                <button class="pill-btn" data-cam="left">Lat. Izq.</button>
+                <button class="pill-btn" data-cam="right">Lat. Der.</button>
+                <button class="pill-btn" data-cam="anterior">Frontal</button>
+                <button class="pill-btn" data-cam="posterior">Posterior / C5S</button>
+              </div>
+              <div class="pill-group">
+                <button class="pill-btn active" id="btnToggleCortex3D">Corteza 3D</button>
+                <button class="pill-btn" id="btnToggleAutoRot">Auto-rotar</button>
+                <button class="pill-btn active" id="btnToggleGuides">Líneas 10-20</button>
+                <button class="pill-btn active" id="btnToggleMNIO">10-10 MNIO</button>
+              </div>
+            </div>
+
+            <!-- Contenedor 3D -->
+            <div id="map3dWrap" class="card-body" style="padding:12px;background:#060b14;border-bottom:1px solid var(--border-subtle);">
+              <div class="head3d-stage">
+                <canvas id="head3dCanvas" class="head3d-canvas"></canvas>
+              </div>
+            </div>
+
+            <!-- Contenedor 2D Axial -->
+            <div id="map2dWrap" class="card-body" style="display:none;background:#ffffff;border-bottom:1px solid var(--border-subtle);padding:12px;">
               <div class="axial-stage">
                 <img src="${cfg.image}" alt="Vista axial superior craneal con giro precentral y postcentral" />
                 <svg id="axialSvg" class="axial-svg" viewBox="0 0 1000 1000" role="img" aria-label="Mapa axial interactivo del sistema 10-20"></svg>
               </div>
             </div>
+
             <div class="plate-toolbar">
               <div class="axial-legend-dots">
                 <span class="axial-dot-item"><span class="axial-dot" style="background:#0f172a;"></span>10-20 Estándar</span>
@@ -1320,6 +1360,10 @@
     `;
 
     const svgEl = contentEl.querySelector("#axialSvg");
+    const map3dWrap = contentEl.querySelector("#map3dWrap");
+    const map2dWrap = contentEl.querySelector("#map2dWrap");
+    const mapViewTitle = contentEl.querySelector("#mapViewTitle");
+    const mapViewSubtitle = contentEl.querySelector("#mapViewSubtitle");
     const presetTitle = contentEl.querySelector("#presetPanelTitle");
     const presetBadge = contentEl.querySelector("#presetPanelBadge");
     const presetSummary = contentEl.querySelector("#presetPanelSummary");
@@ -1327,6 +1371,9 @@
     const elecDetailPanel = contentEl.querySelector("#elecDetailPanel");
     const btnGuides = contentEl.querySelector("#btnToggleGuides");
     const btnMNIO = contentEl.querySelector("#btnToggleMNIO");
+    const btnCortex3D = contentEl.querySelector("#btnToggleCortex3D");
+    const btnAutoRot = contentEl.querySelector("#btnToggleAutoRot");
+    const camBtns = contentEl.querySelectorAll("[data-cam]");
 
     function elecColor(group) {
       if (group === "mnio-motor") return "#dc2626";
@@ -1359,12 +1406,7 @@
       `;
     }
 
-    function renderSVG() {
-      const preset = cfg.presets.find((p) => p.id === activePresetId) || cfg.presets[0];
-      const hlSet = new Set(preset.highlight);
-      const isFiltered = preset.highlight.length > 0;
-
-      // Actualizar panel derecho del montaje
+    function renderPresetPanel(preset) {
       presetTitle.textContent = preset.name;
       presetBadge.textContent = preset.badge;
       presetSummary.textContent = preset.summary;
@@ -1372,7 +1414,7 @@
       if (preset.connections.length === 0) {
         presetChannels.innerHTML = `
           <div style="font-size:0.82rem;color:var(--text-muted);padding:6px 0;">
-            Vista anatómica general activa. Seleccione un protocolo arriba (<strong>PESS, PEM, PEATC, PEV o EEG</strong>) para visualizar las derivaciones y pares activos sobre el cráneo.
+            Vista anatómica general activa. Seleccione un protocolo arriba (<strong>PESS, PEM, PEATC, PEV o EEG</strong>) para visualizar las derivaciones y arcos geodésicos activos.
           </div>
         `;
       } else {
@@ -1386,36 +1428,39 @@
           </div>
         `).join("");
       }
+    }
 
-      // 1. Guías geométricas 10-20 (circunferencia 10%, ejes Nz-Iz y A1-A2, etiquetas anatómicas)
+    function renderSVG() {
+      const preset = cfg.presets.find((p) => p.id === activePresetId) || cfg.presets[0];
+      const hlSet = new Set(preset.highlight);
+      const isFiltered = preset.highlight.length > 0;
+      renderPresetPanel(preset);
+
+      if (activeHead3D) {
+        activeHead3D.setPreset(preset);
+        activeHead3D.setSelected(selectedElecId);
+      }
+
+      // 1. Guías geométricas 10-20 (2D Axial)
       let guidesSvg = "";
       if (showGuides) {
         guidesSvg = `
           <g stroke="rgba(15, 23, 42, 0.34)" fill="none">
-            <!-- Elipse circunferencia 10% -->
             <ellipse cx="500" cy="552" rx="244" ry="298" stroke-width="2" stroke-dasharray="7 6" />
-            <!-- Anillo parasagital interno -->
             <ellipse cx="500" cy="552" rx="135" ry="168" stroke-width="1.5" stroke-dasharray="4 6" stroke="rgba(15, 23, 42, 0.22)" />
-            <!-- Eje Sagital Nz - Iz -->
             <line x1="500" y1="176" x2="500" y2="928" stroke-width="2" stroke-dasharray="6 5" />
-            <!-- Eje Coronal A1 - A2 -->
             <line x1="205" y1="550" x2="795" y2="550" stroke-width="2" stroke-dasharray="6 5" />
           </g>
-          <!-- Etiquetas de orientación anatómica -->
           <g font-family="Segoe UI, sans-serif" font-weight="800" font-size="18" fill="#334155" text-anchor="middle">
             <rect x="424" y="22" width="152" height="30" rx="15" fill="rgba(255,255,255,0.92)" stroke="#cbd5e1" stroke-width="1.5" />
             <text x="500" y="43" font-size="15">ANTERIOR · NASIÓN</text>
-
             <rect x="428" y="920" width="144" height="24" rx="12" fill="rgba(255,255,255,0.9)" stroke="#cbd5e1" stroke-width="1.2" />
             <text x="500" y="937" font-size="13">INIÓN (Iz)</text>
-
             <text x="72" y="556" font-size="16" fill="#0f172a">IZQ.</text>
             <text x="72" y="576" font-size="12" font-weight="600" fill="#64748b">(Impares)</text>
-
             <text x="928" y="556" font-size="16" fill="#0f172a">DER.</text>
             <text x="928" y="576" font-size="12" font-weight="600" fill="#64748b">(Pares)</text>
           </g>
-          <!-- Leyenda sutil de corteza -->
           <g font-family="Segoe UI, sans-serif" font-weight="700" font-size="13">
             <rect x="20" y="22" width="166" height="52" rx="10" fill="rgba(255,255,255,0.92)" stroke="#e2e8f0" stroke-width="1.5" />
             <circle cx="38" cy="39" r="6" fill="#dc2626" fill-opacity="0.65" />
@@ -1426,7 +1471,7 @@
         `;
       }
 
-      // 2. Conexiones / Arcos del montaje activo
+      // 2. Conexiones / Arcos 2D
       const connSvg = preset.connections.map((c) => {
         const a = elecById[c.from];
         const b = elecById[c.to];
@@ -1454,7 +1499,7 @@
         `;
       }).join("");
 
-      // 3. Nodos de electrodos
+      // 3. Nodos 2D
       const visibleElectrodes = cfg.electrodes.filter((e) => {
         if (!showMNIO && (e.group === "mnio-motor" || e.group === "mnio-sensory")) {
           return hlSet.has(e.id);
@@ -1489,6 +1534,65 @@
       });
     }
 
+    // Inicializar motor 3D craneal nativo
+    const head3dCanvas = contentEl.querySelector("#head3dCanvas");
+    if (window.MNIOHead3D && head3dCanvas) {
+      const initPreset = cfg.presets.find((p) => p.id === activePresetId) || cfg.presets[0];
+      activeHead3D = window.MNIOHead3D.create(head3dCanvas, {
+        electrodes: cfg.electrodes,
+        preset: initPreset,
+        selectedId: selectedElecId,
+        onSelect: (id) => {
+          selectedElecId = id;
+          renderElecDetail();
+          renderSVG();
+        }
+      });
+    }
+
+    function applyViewMode(mode) {
+      viewMode = mode;
+      const is3d = mode === "3d";
+      map3dWrap.style.display = is3d ? "block" : "none";
+      map2dWrap.style.display = is3d ? "none" : "block";
+      mapViewTitle.textContent = is3d ? "Modelo Craneal 3D Interactivo (360°)" : "Proyección Craneal Axial 2D (Vista Superior)";
+      mapViewSubtitle.textContent = is3d
+        ? "Arrastra para rotar el cráneo en 3D y toca cualquier electrodo para ver su anatomía"
+        : "Haga clic sobre cualquier electrodo para ver su referencia de medición y corteza subyacente";
+      camBtns.forEach((b) => { b.style.display = is3d ? "" : "none"; });
+      btnCortex3D.style.display = is3d ? "" : "none";
+      btnAutoRot.style.display = is3d ? "" : "none";
+      contentEl.querySelectorAll("[data-map-mode]").forEach((b) => {
+        b.classList.toggle("active", b.dataset.mapMode === mode);
+      });
+    }
+
+    contentEl.querySelectorAll("[data-map-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => applyViewMode(btn.dataset.mapMode));
+    });
+
+    camBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        camBtns.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        autoRotate3D = false;
+        btnAutoRot.classList.remove("active");
+        if (activeHead3D) activeHead3D.setView(btn.dataset.cam);
+      });
+    });
+
+    btnCortex3D.addEventListener("click", () => {
+      showCortex3D = !showCortex3D;
+      btnCortex3D.classList.toggle("active", showCortex3D);
+      if (activeHead3D) activeHead3D.setShowCortex(showCortex3D);
+    });
+
+    btnAutoRot.addEventListener("click", () => {
+      autoRotate3D = !autoRotate3D;
+      btnAutoRot.classList.toggle("active", autoRotate3D);
+      if (activeHead3D) activeHead3D.setAutoRotate(autoRotate3D);
+    });
+
     contentEl.querySelectorAll("[data-preset]").forEach((btn) => {
       btn.addEventListener("click", () => {
         contentEl.querySelectorAll("[data-preset]").forEach((b) => b.classList.remove("active"));
@@ -1505,16 +1609,19 @@
 
     btnGuides.addEventListener("click", () => {
       showGuides = !showGuides;
-      btnGuides.textContent = showGuides ? "Ocultar líneas 10-20" : "Mostrar líneas 10-20";
+      btnGuides.classList.toggle("active", showGuides);
+      if (activeHead3D) activeHead3D.setShowGuides(showGuides);
       renderSVG();
     });
 
     btnMNIO.addEventListener("click", () => {
       showMNIO = !showMNIO;
-      btnMNIO.textContent = showMNIO ? "Ocultar 10-10 MNIO" : "Mostrar 10-10 MNIO";
+      btnMNIO.classList.toggle("active", showMNIO);
+      if (activeHead3D) activeHead3D.setShowMNIO(showMNIO);
       renderSVG();
     });
 
+    applyViewMode(viewMode);
     renderElecDetail();
     renderSVG();
   }
@@ -1693,6 +1800,7 @@
   backdropEl.addEventListener("click", closeMobileSidebar);
 
   function navigate(route, extra) {
+    cleanupHead3D();
     currentRoute = route;
     document.querySelectorAll(".nav-item").forEach((item) => {
       item.classList.toggle("active", item.dataset.route === route);
@@ -1795,8 +1903,8 @@
   /* ------------------------------------------------------------------------
      ACTUALIZACIÓN AUTOMÁTICA Y SINCRONIZACIÓN DE CACHÉ (GITHUB PAGES / PWA)
      ------------------------------------------------------------------------ */
-  const APP_VERSION = "1.1.0";
-  const APP_BUILD = "2026-12-17-01";
+  const APP_VERSION = "1.2.0";
+  const APP_BUILD = "2026-12-17-02";
   let swRegistration = null;
   let updateAvailable = false;
   let latestRemoteInfo = null;

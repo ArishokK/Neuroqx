@@ -1,6 +1,6 @@
 {
-  "version": "1.1.0",
-  "build": "2026-12-17-01",
+  "version": "1.2.0",
+  "build": "2026-12-17-02",
   "updatedAt": "2026-12-17",
-  "notes": "Botón de actualización automática, detección de nuevas versiones y despliegue rápido en GitHub Pages."
+  "notes": "Modelo Craneal 3D Interactivo (360°) del Sistema 10-20 y 10-10 MNIO con corteza transparente y arcos geodésicos."
 }
