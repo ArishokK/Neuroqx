@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Atlas MNIO" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0b1322" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="assets/app-icon.svg" />
+  <link rel="apple-touch-icon" href="assets/app-icon.svg" />
+  <title>Atlas Clínico MNIO — Referencia en Monitoreo Neurofisiológico Intraoperatorio</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Backdrop móvil para sidebar -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- Navegación Lateral -->
+    <aside id="sidebar" class="sidebar" aria-label="Navegación principal">
+      <div class="sidebar-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="2 12 6 12 8.5 5 11.5 19 14.5 9 17 12 22 12"></polyline>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Atlas Clínico MNIO</div>
+          <div class="brand-subtitle">Referencia Intraoperatoria</div>
+        </div>
+      </div>
+
+      <div class="sidebar-scroll">
+        <div class="nav-group-label">General</div>
+        <button class="nav-item active" data-route="home">
+          <span class="nav-dot" style="background:#38bdf8;"></span>
+          <span>Panel General</span>
+          <span class="nav-badge">Inicio</span>
+        </button>
+
+        <div class="nav-group-label">Modalidades Principales</div>
+        <button class="nav-item" data-route="ssep">
+          <span class="nav-dot" style="background:#0284c7;"></span>
+          <span>PESS Somatosensoriales</span>
+          <span class="nav-badge">SSEP</span>
+        </button>
+        <button class="nav-item" data-route="mep">
+          <span class="nav-dot" style="background:#dc2626;"></span>
+          <span>PEM Motores y Onda D</span>
+          <span class="nav-badge">tcMEP</span>
+        </button>
+        <button class="nav-item" data-route="temg">
+          <span class="nav-dot" style="background:#d97706;"></span>
+          <span>EMG Estimulada</span>
+          <span class="nav-badge">tEMG</span>
+        </button>
+        <button class="nav-item" data-route="femg">
+          <span class="nav-dot" style="background:#0d9488;"></span>
+          <span>EMG Libre / Espontánea</span>
+          <span class="nav-badge">fEMG</span>
+        </button>
+        <button class="nav-item" data-route="special">
+          <span class="nav-dot" style="background:#8b5cf6;"></span>
+          <span>Pruebas Especiales</span>
+          <span class="nav-badge">7 tests</span>
+        </button>
+
+        <div class="nav-group-label">Guías de Quirófano</div>
+        <button class="nav-item" data-route="map1020">
+          <span class="nav-dot" style="background:#38bdf8;"></span>
+          <span>Mapa Axial 10-20</span>
+          <span class="nav-badge">10-20</span>
+        </button>
+        <button class="nav-item" data-route="procedures">
+          <span class="nav-dot" style="background:#10b981;"></span>
+          <span>Matriz de Cirugías</span>
+          <span class="nav-badge">10</span>
+        </button>
+        <button class="nav-item" data-route="anesthesia">
+          <span class="nav-dot" style="background:#f59e0b;"></span>
+          <span>Anestesia y Fisiología</span>
+          <span class="nav-badge">TIVA</span>
+        </button>
+        <button class="nav-item" data-route="myotomes">
+          <span class="nav-dot" style="background:#ec4899;"></span>
+          <span>Miotomas y Pares Craneales</span>
+          <span class="nav-badge">C5–S4</span>
+        </button>
+      </div>
+
+      <div class="sidebar-footer">
+        <strong>Referencia Clínica MNIO</strong>
+        Consensos ACNS / ASNM / ISIN. Uso de apoyo docente y consulta rápida en quirófano.
+      </div>
+    </aside>
+
+    <!-- Área Principal -->
+    <div class="main-area">
+      <header class="topbar">
+        <button id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Abrir menú">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+
+        <div class="search-wrap">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input id="globalSearch" class="search-input" type="search" placeholder="Buscar onda (N20, P37, Onda V), músculo, umbral, Tren A, BCR..." autocomplete="off" />
+          <div id="searchResults" class="search-results" role="listbox"></div>
+        </div>
+
+        <div class="topbar-actions">
+          <button id="btnAlertProtocol" class="btn btn-alarm" title="Protocolo de respuesta inmediata ante alerta neurofisiológica">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+              <line x1="12" y1="9" x2="12" y2="13"></line>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+            <span>Protocolo de Alerta</span>
+          </button>
+
+          <button id="btnTabletMode" class="btn" title="Alternar interfaz optimizada para tablet (pantalla ancha y controles táctiles)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect>
+              <line x1="12" y1="18" x2="12.01" y2="18"></line>
+            </svg>
+            <span id="tabletModeLabel">Modo Tablet</span>
+          </button>
+
+          <button id="btnFullscreen" class="btn" title="Pantalla completa para quirófano / tablet">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <polyline points="9 21 3 21 3 15"></polyline>
+              <line x1="21" y1="3" x2="14" y2="10"></line>
+              <line x1="3" y1="21" x2="10" y2="14"></line>
+            </svg>
+            <span class="hide-sm-label">Pantalla</span>
+          </button>
+
+          <button id="btnThemeToggle" class="btn" title="Alternar entre Atlas Claro y Modo Quirófano Oscuro">
+            <svg id="themeIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+            <span id="themeLabel">Modo Quirófano</span>
+          </button>
+        </div>
+      </header>
+
+      <main id="appContent" class="content-container" tabindex="-1">
+        <!-- Renderizado dinámicamente por js/app.js -->
+      </main>
+
+      <!-- Barra Táctil Inferior para Tablet y Móvil -->
+      <nav id="tabletDock" class="tablet-dock" aria-label="Acceso rápido tablet">
+        <button class="dock-btn active" data-route="home">
+          <span class="dock-dot" style="background:#38bdf8;"></span>
+          <span>Inicio</span>
+        </button>
+        <button class="dock-btn" data-route="ssep">
+          <span class="dock-dot" style="background:#0284c7;"></span>
+          <span>PESS</span>
+        </button>
+        <button class="dock-btn" data-route="mep">
+          <span class="dock-dot" style="background:#dc2626;"></span>
+          <span>PEM</span>
+        </button>
+        <button class="dock-btn" data-route="temg">
+          <span class="dock-dot" style="background:#d97706;"></span>
+          <span>tEMG</span>
+        </button>
+        <button class="dock-btn" data-route="femg">
+          <span class="dock-dot" style="background:#0d9488;"></span>
+          <span>fEMG</span>
+        </button>
+        <button class="dock-btn" data-route="special">
+          <span class="dock-dot" style="background:#8b5cf6;"></span>
+          <span>Especiales</span>
+        </button>
+        <button class="dock-btn" data-route="map1020">
+          <span class="dock-dot" style="background:#06b6d4;"></span>
+          <span>10-20</span>
+        </button>
+        <button class="dock-btn" id="dockMoreBtn">
+          <span class="dock-dot" style="background:#10b981;"></span>
+          <span>Guías</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Modal Universal (Protocolo de Alerta y Lightbox Anatómico) -->
+  <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <div id="modalBox" class="modal-box">
+      <div class="modal-header">
+        <div>
+          <h2 id="modalTitle" style="font-size:1.12rem;font-weight:800;"></h2>
+          <div id="modalSubtitle" style="font-size:0.8rem;color:var(--text-muted);margin-top:2px;"></div>
+        </div>
+        <button id="modalClose" class="modal-close" aria-label="Cerrar ventana">&times;</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Scripts clásicos compatibles con file:// y HTTP sin build -->
+  <script src="js/data-clinical.js"></script>
+  <script src="js/simulators.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
