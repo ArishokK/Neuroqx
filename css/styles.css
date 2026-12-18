@@ -113,11 +113,14 @@
 
 html, body {
   height: 100%;
+  width: 100%;
+  overflow-x: hidden;
   font-family: var(--font-sans);
   background: var(--bg-app);
   color: var(--text-primary);
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
 }
 
 button, input, select {
@@ -1735,18 +1738,191 @@ img {
 }
 
 @media (max-width: 740px) {
-  .grid-2, .grid-3 {
-    grid-template-columns: 1fr;
+  .grid-2, .grid-3, .grid-atlas, .axial-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
   }
-  .tablet-dock {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    row-gap: 4px;
+
+  /* Topbar móvil en una sola fila sin desbordamiento */
+  .topbar {
+    padding: 8px 10px;
+    padding-top: calc(8px + env(safe-area-inset-top));
+    gap: 6px;
+    min-height: 54px;
   }
-  .content-container {
-    padding: 16px 14px calc(134px + env(safe-area-inset-bottom));
+  .mobile-menu-btn {
+    min-width: 38px;
+    min-height: 38px;
+    padding: 6px;
+    flex-shrink: 0;
   }
   .search-wrap {
+    flex: 1;
+    min-width: 0;
     max-width: none;
+  }
+  .search-input {
+    padding: 8px 10px 8px 32px;
+    font-size: 0.82rem;
+  }
+  .search-icon {
+    left: 10px;
+  }
+  .topbar-actions {
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .topbar-actions .btn {
+    min-width: 38px;
+    min-height: 38px;
+    padding: 7px 9px;
+    justify-content: center;
+  }
+  .hide-xs-label,
+  .hide-mobile {
+    display: none !important;
+  }
+
+  /* Barra inferior móvil: 1 sola fila compacta de 5 accesos */
+  .dock-tablet-only {
+    display: none !important;
+  }
+  .tablet-dock {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    padding: 5px 6px calc(5px + env(safe-area-inset-bottom));
+    gap: 3px;
+  }
+  .dock-btn {
+    min-height: 46px;
+    font-size: 0.69rem;
+    padding: 4px 2px;
+  }
+
+  /* Contenido principal, tipografía y tarjetas en móvil */
+  .content-container {
+    padding: 14px 12px calc(78px + env(safe-area-inset-bottom));
+  }
+  .stack-lg {
+    gap: 15px;
+  }
+  .hero-banner {
+    padding: 20px 16px;
+  }
+  .hero-banner h1 {
+    font-size: 1.36rem;
+  }
+  .hero-banner p {
+    font-size: 0.86rem;
+  }
+  .section-header {
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .section-title {
+    font-size: 1.34rem;
+  }
+  .section-subtitle {
+    font-size: 0.85rem;
+  }
+  .header-kpi-row {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .kpi-pill {
+    padding: 7px 10px;
+  }
+  .kpi-pill-val {
+    font-size: 0.8rem;
+  }
+  .card-header {
+    padding: 12px 14px;
+  }
+  .card-body {
+    padding: 14px;
+  }
+  .card-title {
+    font-size: 0.94rem;
+  }
+
+  /* Pines anatómicos proporcionados para pantallas de 360-430px */
+  .anat-pin,
+  [data-layout="tablet"] .anat-pin {
+    width: 26px;
+    height: 26px;
+    font-size: 0.72rem;
+    border-width: 2px;
+  }
+  .anatomy-legend-card {
+    max-height: 300px;
+  }
+
+  /* Osciloscopios y controles en móvil */
+  .scope-controls-bar {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  .scope-screen {
+    padding: 8px;
+  }
+  .scope-canvas {
+    height: 235px !important;
+  }
+  .scope-readout-bar {
+    padding: 11px 14px;
+  }
+  .slider-wrap {
+    min-width: 100%;
+  }
+  .pill-btn,
+  [data-layout="tablet"] .pill-btn {
+    min-height: 36px;
+    padding: 6px 10px;
+    font-size: 0.75rem;
+  }
+
+  /* Modelo 3D y Mapa Axial en móvil */
+  .head3d-stage {
+    height: 345px;
+  }
+  .head3d-views-bar {
+    padding: 8px 10px;
+  }
+
+  /* Tablas deslizables sin columna fija opresiva en pantallas angostas */
+  .clinical-table {
+    font-size: 0.78rem;
+  }
+  .clinical-table th,
+  .clinical-table td {
+    padding: 8px 10px;
+  }
+  .clinical-table th:first-child,
+  .clinical-table td:first-child {
+    position: static;
+    box-shadow: none;
+  }
+
+  /* Modales y Lightbox cómodos en móvil */
+  .modal-backdrop {
+    padding: 8px;
+  }
+  .modal-box {
+    max-height: 94vh;
+    border-radius: 14px;
+  }
+  .modal-header {
+    padding: 12px 14px;
+  }
+  .modal-body {
+    padding: 14px;
+  }
+  .app-toast {
+    bottom: calc(68px + env(safe-area-inset-bottom));
+    left: 10px;
+    right: 10px;
+    font-size: 0.8rem;
   }
 }
 

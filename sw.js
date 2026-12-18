@@ -3,7 +3,7 @@
  * - HTML / CSS / JS: Network-First con respaldo offline inmediato.
  * - Láminas anatómicas (.jpg / .svg): Cache-First con refresco en segundo plano.
  */
-const CACHE_NAME = "atlas-mnio-v1.4.0";
+const CACHE_NAME = "atlas-mnio-v1.5.0";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",

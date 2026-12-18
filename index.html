@@ -87,6 +87,22 @@
           <span>Miotomas y Pares Craneales</span>
           <span class="nav-badge">C5–S4</span>
         </button>
+        <div class="nav-group-label">Herramientas</div>
+        <button class="nav-item" id="navAlertBtn">
+          <span class="nav-dot" style="background:#ef4444;"></span>
+          <span>Protocolo de Alerta</span>
+          <span class="nav-badge">OR</span>
+        </button>
+        <button class="nav-item" id="navInstallBtn">
+          <span class="nav-dot" style="background:#14b8a6;"></span>
+          <span>Instalar Offline</span>
+          <span class="nav-badge">PWA</span>
+        </button>
+        <button class="nav-item" id="navUpdateBtn">
+          <span class="nav-dot" style="background:#22c55e;"></span>
+          <span>Buscar Actualización</span>
+          <span class="nav-badge">Sync</span>
+        </button>
       </div>
 
       <div class="sidebar-footer">
@@ -122,7 +138,7 @@
               <line x1="12" y1="9" x2="12" y2="13"></line>
               <line x1="12" y1="17" x2="12.01" y2="17"></line>
             </svg>
-            <span>Protocolo de Alerta</span>
+            <span class="hide-xs-label">Protocolo de Alerta</span>
           </button>
 
           <button id="btnInstallOffline" class="btn" title="Instalar app y descargar todas las láminas para uso 100% offline en quirófano">
@@ -145,7 +161,7 @@
             <span id="updateDot" class="update-dot" aria-hidden="true"></span>
           </button>
 
-          <button id="btnTabletMode" class="btn" title="Alternar interfaz optimizada para tablet (pantalla ancha y controles táctiles)">
+          <button id="btnTabletMode" class="btn hide-mobile" title="Alternar interfaz optimizada para tablet (pantalla ancha y controles táctiles)">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
               <rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect>
               <line x1="12" y1="18" x2="12.01" y2="18"></line>
@@ -153,7 +169,7 @@
             <span id="tabletModeLabel">Modo Tablet</span>
           </button>
 
-          <button id="btnFullscreen" class="btn" title="Pantalla completa para quirófano / tablet">
+          <button id="btnFullscreen" class="btn hide-mobile" title="Pantalla completa para quirófano / tablet">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
               <polyline points="15 3 21 3 21 9"></polyline>
               <polyline points="9 21 3 21 3 15"></polyline>
@@ -167,7 +183,7 @@
             <svg id="themeIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
               <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
             </svg>
-            <span id="themeLabel">Modo Quirófano</span>
+            <span id="themeLabel" class="hide-xs-label">Modo Quirófano</span>
           </button>
         </div>
       </header>
@@ -177,7 +193,7 @@
       </main>
 
       <!-- Barra Táctil Inferior para Tablet y Móvil -->
-      <nav id="tabletDock" class="tablet-dock" aria-label="Acceso rápido tablet">
+      <nav id="tabletDock" class="tablet-dock" aria-label="Acceso rápido táctil">
         <button class="dock-btn active" data-route="home">
           <span class="dock-dot" style="background:#38bdf8;"></span>
           <span>Inicio</span>
@@ -190,25 +206,25 @@
           <span class="dock-dot" style="background:#dc2626;"></span>
           <span>PEM</span>
         </button>
-        <button class="dock-btn" data-route="temg">
+        <button class="dock-btn dock-tablet-only" data-route="temg">
           <span class="dock-dot" style="background:#d97706;"></span>
           <span>tEMG</span>
         </button>
-        <button class="dock-btn" data-route="femg">
+        <button class="dock-btn dock-tablet-only" data-route="femg">
           <span class="dock-dot" style="background:#0d9488;"></span>
           <span>fEMG</span>
         </button>
         <button class="dock-btn" data-route="special">
           <span class="dock-dot" style="background:#8b5cf6;"></span>
-          <span>Especiales</span>
+          <span>Espec.</span>
         </button>
-        <button class="dock-btn" data-route="map1020">
+        <button class="dock-btn dock-tablet-only" data-route="map1020">
           <span class="dock-dot" style="background:#06b6d4;"></span>
           <span>10-20</span>
         </button>
         <button class="dock-btn" id="dockMoreBtn">
           <span class="dock-dot" style="background:#10b981;"></span>
-          <span>Guías</span>
+          <span>Menú</span>
         </button>
       </nav>
     </div>

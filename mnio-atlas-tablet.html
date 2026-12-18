@@ -128,11 +128,14 @@
 
 html, body {
   height: 100%;
+  width: 100%;
+  overflow-x: hidden;
   font-family: var(--font-sans);
   background: var(--bg-app);
   color: var(--text-primary);
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
 }
 
 button, input, select {
@@ -1750,18 +1753,191 @@ img {
 }
 
 @media (max-width: 740px) {
-  .grid-2, .grid-3 {
-    grid-template-columns: 1fr;
+  .grid-2, .grid-3, .grid-atlas, .axial-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
   }
-  .tablet-dock {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    row-gap: 4px;
+
+  /* Topbar móvil en una sola fila sin desbordamiento */
+  .topbar {
+    padding: 8px 10px;
+    padding-top: calc(8px + env(safe-area-inset-top));
+    gap: 6px;
+    min-height: 54px;
   }
-  .content-container {
-    padding: 16px 14px calc(134px + env(safe-area-inset-bottom));
+  .mobile-menu-btn {
+    min-width: 38px;
+    min-height: 38px;
+    padding: 6px;
+    flex-shrink: 0;
   }
   .search-wrap {
+    flex: 1;
+    min-width: 0;
     max-width: none;
+  }
+  .search-input {
+    padding: 8px 10px 8px 32px;
+    font-size: 0.82rem;
+  }
+  .search-icon {
+    left: 10px;
+  }
+  .topbar-actions {
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .topbar-actions .btn {
+    min-width: 38px;
+    min-height: 38px;
+    padding: 7px 9px;
+    justify-content: center;
+  }
+  .hide-xs-label,
+  .hide-mobile {
+    display: none !important;
+  }
+
+  /* Barra inferior móvil: 1 sola fila compacta de 5 accesos */
+  .dock-tablet-only {
+    display: none !important;
+  }
+  .tablet-dock {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    padding: 5px 6px calc(5px + env(safe-area-inset-bottom));
+    gap: 3px;
+  }
+  .dock-btn {
+    min-height: 46px;
+    font-size: 0.69rem;
+    padding: 4px 2px;
+  }
+
+  /* Contenido principal, tipografía y tarjetas en móvil */
+  .content-container {
+    padding: 14px 12px calc(78px + env(safe-area-inset-bottom));
+  }
+  .stack-lg {
+    gap: 15px;
+  }
+  .hero-banner {
+    padding: 20px 16px;
+  }
+  .hero-banner h1 {
+    font-size: 1.36rem;
+  }
+  .hero-banner p {
+    font-size: 0.86rem;
+  }
+  .section-header {
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .section-title {
+    font-size: 1.34rem;
+  }
+  .section-subtitle {
+    font-size: 0.85rem;
+  }
+  .header-kpi-row {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .kpi-pill {
+    padding: 7px 10px;
+  }
+  .kpi-pill-val {
+    font-size: 0.8rem;
+  }
+  .card-header {
+    padding: 12px 14px;
+  }
+  .card-body {
+    padding: 14px;
+  }
+  .card-title {
+    font-size: 0.94rem;
+  }
+
+  /* Pines anatómicos proporcionados para pantallas de 360-430px */
+  .anat-pin,
+  [data-layout="tablet"] .anat-pin {
+    width: 26px;
+    height: 26px;
+    font-size: 0.72rem;
+    border-width: 2px;
+  }
+  .anatomy-legend-card {
+    max-height: 300px;
+  }
+
+  /* Osciloscopios y controles en móvil */
+  .scope-controls-bar {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  .scope-screen {
+    padding: 8px;
+  }
+  .scope-canvas {
+    height: 235px !important;
+  }
+  .scope-readout-bar {
+    padding: 11px 14px;
+  }
+  .slider-wrap {
+    min-width: 100%;
+  }
+  .pill-btn,
+  [data-layout="tablet"] .pill-btn {
+    min-height: 36px;
+    padding: 6px 10px;
+    font-size: 0.75rem;
+  }
+
+  /* Modelo 3D y Mapa Axial en móvil */
+  .head3d-stage {
+    height: 345px;
+  }
+  .head3d-views-bar {
+    padding: 8px 10px;
+  }
+
+  /* Tablas deslizables sin columna fija opresiva en pantallas angostas */
+  .clinical-table {
+    font-size: 0.78rem;
+  }
+  .clinical-table th,
+  .clinical-table td {
+    padding: 8px 10px;
+  }
+  .clinical-table th:first-child,
+  .clinical-table td:first-child {
+    position: static;
+    box-shadow: none;
+  }
+
+  /* Modales y Lightbox cómodos en móvil */
+  .modal-backdrop {
+    padding: 8px;
+  }
+  .modal-box {
+    max-height: 94vh;
+    border-radius: 14px;
+  }
+  .modal-header {
+    padding: 12px 14px;
+  }
+  .modal-body {
+    padding: 14px;
+  }
+  .app-toast {
+    bottom: calc(68px + env(safe-area-inset-bottom));
+    left: 10px;
+    right: 10px;
+    font-size: 0.8rem;
   }
 }
 
@@ -1954,6 +2130,22 @@ img {
           <span>Miotomas y Pares Craneales</span>
           <span class="nav-badge">C5–S4</span>
         </button>
+        <div class="nav-group-label">Herramientas</div>
+        <button class="nav-item" id="navAlertBtn">
+          <span class="nav-dot" style="background:#ef4444;"></span>
+          <span>Protocolo de Alerta</span>
+          <span class="nav-badge">OR</span>
+        </button>
+        <button class="nav-item" id="navInstallBtn">
+          <span class="nav-dot" style="background:#14b8a6;"></span>
+          <span>Instalar Offline</span>
+          <span class="nav-badge">PWA</span>
+        </button>
+        <button class="nav-item" id="navUpdateBtn">
+          <span class="nav-dot" style="background:#22c55e;"></span>
+          <span>Buscar Actualización</span>
+          <span class="nav-badge">Sync</span>
+        </button>
       </div>
 
       <div class="sidebar-footer">
@@ -1989,7 +2181,7 @@ img {
               <line x1="12" y1="9" x2="12" y2="13"></line>
               <line x1="12" y1="17" x2="12.01" y2="17"></line>
             </svg>
-            <span>Protocolo de Alerta</span>
+            <span class="hide-xs-label">Protocolo de Alerta</span>
           </button>
 
           <button id="btnInstallOffline" class="btn" title="Instalar app y descargar todas las láminas para uso 100% offline en quirófano">
@@ -2012,7 +2204,7 @@ img {
             <span id="updateDot" class="update-dot" aria-hidden="true"></span>
           </button>
 
-          <button id="btnTabletMode" class="btn" title="Alternar interfaz optimizada para tablet (pantalla ancha y controles táctiles)">
+          <button id="btnTabletMode" class="btn hide-mobile" title="Alternar interfaz optimizada para tablet (pantalla ancha y controles táctiles)">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
               <rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect>
               <line x1="12" y1="18" x2="12.01" y2="18"></line>
@@ -2020,7 +2212,7 @@ img {
             <span id="tabletModeLabel">Modo Tablet</span>
           </button>
 
-          <button id="btnFullscreen" class="btn" title="Pantalla completa para quirófano / tablet">
+          <button id="btnFullscreen" class="btn hide-mobile" title="Pantalla completa para quirófano / tablet">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
               <polyline points="15 3 21 3 21 9"></polyline>
               <polyline points="9 21 3 21 3 15"></polyline>
@@ -2034,7 +2226,7 @@ img {
             <svg id="themeIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
               <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
             </svg>
-            <span id="themeLabel">Modo Quirófano</span>
+            <span id="themeLabel" class="hide-xs-label">Modo Quirófano</span>
           </button>
         </div>
       </header>
@@ -2044,7 +2236,7 @@ img {
       </main>
 
       <!-- Barra Táctil Inferior para Tablet y Móvil -->
-      <nav id="tabletDock" class="tablet-dock" aria-label="Acceso rápido tablet">
+      <nav id="tabletDock" class="tablet-dock" aria-label="Acceso rápido táctil">
         <button class="dock-btn active" data-route="home">
           <span class="dock-dot" style="background:#38bdf8;"></span>
           <span>Inicio</span>
@@ -2057,25 +2249,25 @@ img {
           <span class="dock-dot" style="background:#dc2626;"></span>
           <span>PEM</span>
         </button>
-        <button class="dock-btn" data-route="temg">
+        <button class="dock-btn dock-tablet-only" data-route="temg">
           <span class="dock-dot" style="background:#d97706;"></span>
           <span>tEMG</span>
         </button>
-        <button class="dock-btn" data-route="femg">
+        <button class="dock-btn dock-tablet-only" data-route="femg">
           <span class="dock-dot" style="background:#0d9488;"></span>
           <span>fEMG</span>
         </button>
         <button class="dock-btn" data-route="special">
           <span class="dock-dot" style="background:#8b5cf6;"></span>
-          <span>Especiales</span>
+          <span>Espec.</span>
         </button>
-        <button class="dock-btn" data-route="map1020">
+        <button class="dock-btn dock-tablet-only" data-route="map1020">
           <span class="dock-dot" style="background:#06b6d4;"></span>
           <span>10-20</span>
         </button>
         <button class="dock-btn" id="dockMoreBtn">
           <span class="dock-dot" style="background:#10b981;"></span>
-          <span>Guías</span>
+          <span>Menú</span>
         </button>
       </nav>
     </div>
@@ -3128,8 +3320,8 @@ window.MNIOSimulators = (function () {
   function setupHiDPICanvas(canvas) {
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
-    const w = Math.max(320, Math.floor(rect.width));
-    const h = Math.max(220, Math.floor(rect.height));
+    const w = Math.max(220, Math.floor(rect.width));
+    const h = Math.max(200, Math.floor(rect.height));
     if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
       canvas.width = w * dpr;
       canvas.height = h * dpr;
@@ -5349,8 +5541,8 @@ window.MNIOHead3D = (function () {
       if (destroyed) return;
       const dpr = window.devicePixelRatio || 1;
       const rect = canvas.getBoundingClientRect();
-      const w = Math.max(280, Math.floor(rect.width));
-      const h = Math.max(300, Math.floor(rect.height));
+      const w = Math.max(220, Math.floor(rect.width));
+      const h = Math.max(260, Math.floor(rect.height));
       if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
         canvas.width = w * dpr;
         canvas.height = h * dpr;
@@ -5567,11 +5759,15 @@ window.MNIOHead3D = (function () {
         ctx.fillText("● Giro Postcentral (S1)", 22, 45);
       }
 
-      // Instrucción sutil inferior
+      // Instrucción sutil inferior (adaptada a pantallas angostas)
       ctx.fillStyle = "rgba(148, 163, 184, 0.72)";
-      ctx.font = "600 11px Segoe UI, sans-serif";
+      ctx.font = w < 420 ? "600 9.5px Segoe UI, sans-serif" : "600 11px Segoe UI, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("Arrastra para rotar 360° · Toca cualquier electrodo · Pellizco/rueda para zoom", w * 0.5, h - 14);
+      ctx.fillText(
+        w < 420 ? "Arrastra 360° · Toca electrodos · Pellizca zoom" : "Arrastra para rotar 360° · Toca cualquier electrodo · Pellizco/rueda para zoom",
+        w * 0.5,
+        h - 12
+      );
     }
 
     function tick() {
@@ -5752,6 +5948,9 @@ window.MNIOHead3D = (function () {
   const btnThemeToggle = document.getElementById("btnThemeToggle");
   const themeLabel = document.getElementById("themeLabel");
   const dockMoreBtn = document.getElementById("dockMoreBtn");
+  const navAlertBtn = document.getElementById("navAlertBtn");
+  const navInstallBtn = document.getElementById("navInstallBtn");
+  const navUpdateBtn = document.getElementById("navUpdateBtn");
 
   // Modal Elements
   const modalBackdrop = document.getElementById("modalBackdrop");
@@ -7506,8 +7705,10 @@ window.MNIOHead3D = (function () {
       btn.classList.toggle("active", btn.dataset.route === route);
     });
     if (dockMoreBtn) {
+      const mobileHiddenRoutes = ["temg", "femg", "map1020", "procedures", "anesthesia", "myotomes"];
       const isGuide = (route === "procedures" || route === "anesthesia" || route === "myotomes");
-      dockMoreBtn.classList.toggle("active", isGuide);
+      const isActiveMore = window.innerWidth <= 740 ? mobileHiddenRoutes.includes(route) : isGuide;
+      dockMoreBtn.classList.toggle("active", isActiveMore);
     }
     closeMobileSidebar();
 
@@ -7532,6 +7733,19 @@ window.MNIOHead3D = (function () {
     dockMoreBtn.addEventListener("click", () => {
       sidebarEl.classList.toggle("open");
       backdropEl.classList.toggle("open");
+    });
+  }
+  if (navAlertBtn) {
+    navAlertBtn.addEventListener("click", () => { closeMobileSidebar(); openAlertProtocolModal(); });
+  }
+  if (navInstallBtn) {
+    navInstallBtn.addEventListener("click", () => { closeMobileSidebar(); openInstallOfflineModal(); });
+  }
+  if (navUpdateBtn) {
+    navUpdateBtn.addEventListener("click", () => {
+      closeMobileSidebar();
+      if (updateAvailable) applyAppUpdate();
+      else checkForUpdates(true);
     });
   }
 
@@ -7601,9 +7815,9 @@ window.MNIOHead3D = (function () {
   /* ------------------------------------------------------------------------
      INSTALACIÓN OFFLINE (PWA + PRECARGA VERIFICADA DE CACHÉ + PORTABLE)
      ------------------------------------------------------------------------ */
-  const APP_VERSION = "1.4.0";
-  const APP_BUILD = "2026-12-17-05";
-  const OFFLINE_CACHE_NAME = "atlas-mnio-v1.4.0";
+  const APP_VERSION = "1.5.0";
+  const APP_BUILD = "2026-12-17-06";
+  const OFFLINE_CACHE_NAME = "atlas-mnio-v1.5.0";
   const OFFLINE_ASSETS = [
     "./",
     "./index.html",

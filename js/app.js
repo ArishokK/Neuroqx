@@ -26,6 +26,9 @@
   const btnThemeToggle = document.getElementById("btnThemeToggle");
   const themeLabel = document.getElementById("themeLabel");
   const dockMoreBtn = document.getElementById("dockMoreBtn");
+  const navAlertBtn = document.getElementById("navAlertBtn");
+  const navInstallBtn = document.getElementById("navInstallBtn");
+  const navUpdateBtn = document.getElementById("navUpdateBtn");
 
   // Modal Elements
   const modalBackdrop = document.getElementById("modalBackdrop");
@@ -1780,8 +1783,10 @@
       btn.classList.toggle("active", btn.dataset.route === route);
     });
     if (dockMoreBtn) {
+      const mobileHiddenRoutes = ["temg", "femg", "map1020", "procedures", "anesthesia", "myotomes"];
       const isGuide = (route === "procedures" || route === "anesthesia" || route === "myotomes");
-      dockMoreBtn.classList.toggle("active", isGuide);
+      const isActiveMore = window.innerWidth <= 740 ? mobileHiddenRoutes.includes(route) : isGuide;
+      dockMoreBtn.classList.toggle("active", isActiveMore);
     }
     closeMobileSidebar();
 
@@ -1806,6 +1811,19 @@
     dockMoreBtn.addEventListener("click", () => {
       sidebarEl.classList.toggle("open");
       backdropEl.classList.toggle("open");
+    });
+  }
+  if (navAlertBtn) {
+    navAlertBtn.addEventListener("click", () => { closeMobileSidebar(); openAlertProtocolModal(); });
+  }
+  if (navInstallBtn) {
+    navInstallBtn.addEventListener("click", () => { closeMobileSidebar(); openInstallOfflineModal(); });
+  }
+  if (navUpdateBtn) {
+    navUpdateBtn.addEventListener("click", () => {
+      closeMobileSidebar();
+      if (updateAvailable) applyAppUpdate();
+      else checkForUpdates(true);
     });
   }
 
@@ -1875,9 +1893,9 @@
   /* ------------------------------------------------------------------------
      INSTALACIÓN OFFLINE (PWA + PRECARGA VERIFICADA DE CACHÉ + PORTABLE)
      ------------------------------------------------------------------------ */
-  const APP_VERSION = "1.4.0";
-  const APP_BUILD = "2026-12-17-05";
-  const OFFLINE_CACHE_NAME = "atlas-mnio-v1.4.0";
+  const APP_VERSION = "1.5.0";
+  const APP_BUILD = "2026-12-17-06";
+  const OFFLINE_CACHE_NAME = "atlas-mnio-v1.5.0";
   const OFFLINE_ASSETS = [
     "./",
     "./index.html",

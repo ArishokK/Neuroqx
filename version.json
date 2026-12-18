@@ -1,6 +1,6 @@
 {
-  "version": "1.4.0",
-  "build": "2026-12-17-05",
+  "version": "1.5.0",
+  "build": "2026-12-17-06",
   "updatedAt": "2026-12-17",
-  "notes": "Esquemas anatómicos individuales 1-a-1 para las 7 Pruebas Especiales (Inversión de Fase, Mapeo Subcortical, PEATC, BCR, LSR, Respuestas Tardías y PEV/4º Ventrículo)."
+  "notes": "Soporte completo para teléfonos móviles (iPhone y Android): barra superior compacta sin desbordamiento, barra inferior de 1 fila, canvas y modelo 3D adaptables."
 }

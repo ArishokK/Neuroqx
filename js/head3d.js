@@ -454,8 +454,8 @@ window.MNIOHead3D = (function () {
       if (destroyed) return;
       const dpr = window.devicePixelRatio || 1;
       const rect = canvas.getBoundingClientRect();
-      const w = Math.max(280, Math.floor(rect.width));
-      const h = Math.max(300, Math.floor(rect.height));
+      const w = Math.max(220, Math.floor(rect.width));
+      const h = Math.max(260, Math.floor(rect.height));
       if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
         canvas.width = w * dpr;
         canvas.height = h * dpr;
@@ -672,11 +672,15 @@ window.MNIOHead3D = (function () {
         ctx.fillText("● Giro Postcentral (S1)", 22, 45);
       }
 
-      // Instrucción sutil inferior
+      // Instrucción sutil inferior (adaptada a pantallas angostas)
       ctx.fillStyle = "rgba(148, 163, 184, 0.72)";
-      ctx.font = "600 11px Segoe UI, sans-serif";
+      ctx.font = w < 420 ? "600 9.5px Segoe UI, sans-serif" : "600 11px Segoe UI, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("Arrastra para rotar 360° · Toca cualquier electrodo · Pellizco/rueda para zoom", w * 0.5, h - 14);
+      ctx.fillText(
+        w < 420 ? "Arrastra 360° · Toca electrodos · Pellizca zoom" : "Arrastra para rotar 360° · Toca cualquier electrodo · Pellizco/rueda para zoom",
+        w * 0.5,
+        h - 12
+      );
     }
 
     function tick() {
